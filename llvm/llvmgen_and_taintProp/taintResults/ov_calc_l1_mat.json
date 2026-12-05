@@ -1,0 +1,11 @@
+{
+  "0": {
+    "instr": "  %S = getelementptr inbounds nuw i8, ptr %sk, i32 128237, !dbg !161",
+    "type": "GetElementPtrInst"
+  },
+  "1": {
+    "instr": "  call fastcc void @l1_mat_from_s(ptr noundef %mat_l1, ptr noundef nonnull %S, ptr noundef %vinegar) #5, !dbg !162",
+    "type": "CallInst",
+    "callee": "l1_mat_from_s"
+  }
+}

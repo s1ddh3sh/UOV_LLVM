@@ -1,0 +1,10 @@
+{
+  "4": {
+    "instr": "  %arrayidx = getelementptr inbounds nuw i64, ptr %s, i32 %i.0, !dbg !155",
+    "type": "GetElementPtrInst"
+  },
+  "5": {
+    "instr": "  store i64 0, ptr %arrayidx, align 8, !dbg !157",
+    "type": "StoreInst"
+  }
+}

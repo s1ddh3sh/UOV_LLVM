@@ -1,0 +1,7 @@
+{
+  "0": {
+    "instr": "  %call = call ptr @memcpy(ptr noundef %nctx, ptr noundef %octx, i32 noundef 208) #5, !dbg !164",
+    "type": "CallInst",
+    "callee": "memcpy"
+  }
+}

@@ -54,7 +54,10 @@
 //
 // choose implementations for SHAKE256, AES128CTR, and randombytes() functions
 //
-#if !(defined(_UTILS_OPENSSL_)||defined(_UTILS_SUPERCOP_)||defined(_UTILS_PQM4_)||defined(_UTILS_OQS_))
+// _UTILS_PURE_C_ (set by the LLVM taint-analysis build) selects the dependency
+// free path: SHAKE256 from fips202.c and AES128CTR from aes128_4r_ffs.c, so no
+// backend macro is defined and OpenSSL is not pulled in.
+#if !(defined(_UTILS_OPENSSL_)||defined(_UTILS_SUPERCOP_)||defined(_UTILS_PQM4_)||defined(_UTILS_OQS_)||defined(_UTILS_PURE_C_))
 // default:
 #define _UTILS_OPENSSL_
 

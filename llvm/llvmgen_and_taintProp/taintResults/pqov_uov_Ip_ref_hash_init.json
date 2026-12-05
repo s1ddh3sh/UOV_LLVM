@@ -1,0 +1,7 @@
+{
+  "0": {
+    "instr": "  call void @ov_fips202_ref_shake256_init(ptr noundef %ctx) #5, !dbg !161",
+    "type": "CallInst",
+    "callee": "ov_fips202_ref_shake256_init"
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "1": {
+    "instr": "  %in.addr.0 = phi ptr [ %in, %entry ], [ %in.addr.1.lcssa, %for.end ]",
+    "type": "PHINode"
+  },
+  "2": {
+    "instr": "  %inlen.addr.0 = phi i32 [ %inlen, %entry ], [ %sub2, %for.end ]",
+    "type": "PHINode"
+  },
+  "3": {
+    "instr": "  %pos.addr.0 = phi i32 [ %pos, %entry ], [ 0, %for.end ]",
+    "type": "PHINode"
+  },
+  "4": {
+    "instr": "  %add = add i32 %pos.addr.0, %inlen.addr.0, !dbg !157",
+    "type": "BinOp"
+  },
+  "5": {
+    "instr": "  %cmp.not = icmp ult i32 %add, %r, !dbg !158",
+    "type": "CmpInst"
+  },
+  "7": {
+    "instr": "  %umax = call i32 @llvm.umax.i32(i32 %pos.addr.0, i32 %r), !dbg !159",
+    "type": "CallInst",
+    "callee": "llvm.umax.i32"
+  },
+  "9": {
+    "instr": "  %in.addr.0.lcssa = phi ptr [ %in.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "10": {
+    "instr": "  %inlen.addr.0.lcssa = phi i32 [ %inlen.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "11": {
+    "instr": "  %pos.addr.0.lcssa = phi i32 [ %pos.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "13": {
+    "instr": "  %in.addr.1 = phi ptr [ %incdec.ptr, %for.body ], [ %in.addr.0, %for.cond.preheader ]",
+    "type": "PHINode"
+  },
+  "14": {
+    "instr": "  %i.0 = phi i32 [ %inc, %for.body ], [ %pos.addr.0, %for.cond.preheader ], !dbg !164",
+    "type": "PHINode"
+  },
+  "15": {
+    "instr": "  %exitcond = icmp ne i32 %i.0, %umax, !dbg !166",
+    "type": "CmpInst"
+  },
+  "17": {
+    "instr": "  %0 = load i8, ptr %in.addr.1, align 1, !dbg !168",
+    "type": "LoadInst"
+  },
+  "18": {
+    "instr": "  %conv = zext i8 %0 to i64, !dbg !170",
+    "type": "CastInst"
+  },
+  "19": {
+    "instr": "  %rem = shl nuw nsw i32 %i.0, 3, !dbg !171",
+    "type": "BinOp"
+  },
+  "20": {
+    "instr": "  %mul = and i32 %rem, 56, !dbg !171",
+    "type": "BinOp"
+  },
+  "21": {
+    "instr": "  %sh_prom = zext nneg i32 %mul to i64, !dbg !172",
+    "type": "CastInst"
+  },
+  "22": {
+    "instr": "  %shl = shl nuw i64 %conv, %sh_prom, !dbg !172",
+    "type": "BinOp"
+  },
+  "23": {
+    "instr": "  %div2 = lshr i32 %i.0, 3, !dbg !173",
+    "type": "BinOp"
+  },
+  "24": {
+    "instr": "  %arrayidx = getelementptr inbounds nuw i64, ptr %s, i32 %div2, !dbg !174",
+    "type": "GetElementPtrInst"
+  },
+  "25": {
+    "instr": "  %1 = load i64, ptr %arrayidx, align 8, !dbg !175",
+    "type": "LoadInst"
+  },
+  "26": {
+    "instr": "  %xor = xor i64 %1, %shl, !dbg !175",
+    "type": "BinOp"
+  },
+  "27": {
+    "instr": "  store i64 %xor, ptr %arrayidx, align 8, !dbg !175",
+    "type": "StoreInst"
+  },
+  "28": {
+    "instr": "  %incdec.ptr = getelementptr inbounds nuw i8, ptr %in.addr.1, i32 1, !dbg !176",
+    "type": "GetElementPtrInst"
+  },
+  "29": {
+    "instr": "  %inc = add i32 %i.0, 1, !dbg !177",
+    "type": "BinOp"
+  },
+  "31": {
+    "instr": "  %in.addr.1.lcssa = phi ptr [ %in.addr.1, %for.cond ]",
+    "type": "PHINode"
+  },
+  "32": {
+    "instr": "  %sub.neg = sub i32 %pos.addr.0, %r, !dbg !182",
+    "type": "BinOp"
+  },
+  "33": {
+    "instr": "  %sub2 = add i32 %sub.neg, %inlen.addr.0, !dbg !183",
+    "type": "BinOp"
+  },
+  "34": {
+    "instr": "  call fastcc void @KeccakF1600_StatePermute(ptr noundef %s) #5, !dbg !184",
+    "type": "CallInst",
+    "callee": "KeccakF1600_StatePermute"
+  },
+  "36": {
+    "instr": "  %in.addr.2 = phi ptr [ %incdec.ptr8, %for.body7 ], [ %in.addr.0.lcssa, %for.cond3.preheader ]",
+    "type": "PHINode"
+  },
+  "37": {
+    "instr": "  %i.1 = phi i32 [ %inc18, %for.body7 ], [ %pos.addr.0.lcssa, %for.cond3.preheader ], !dbg !187",
+    "type": "PHINode"
+  },
+  "38": {
+    "instr": "  %add4 = add i32 %pos.addr.0.lcssa, %inlen.addr.0.lcssa, !dbg !188",
+    "type": "BinOp"
+  },
+  "39": {
+    "instr": "  %cmp5 = icmp ult i32 %i.1, %add4, !dbg !190",
+    "type": "CmpInst"
+  },
+  "41": {
+    "instr": "  %2 = load i8, ptr %in.addr.2, align 1, !dbg !191",
+    "type": "LoadInst"
+  },
+  "42": {
+    "instr": "  %conv9 = zext i8 %2 to i64, !dbg !193",
+    "type": "CastInst"
+  },
+  "43": {
+    "instr": "  %rem10 = shl i32 %i.1, 3, !dbg !194",
+    "type": "BinOp"
+  },
+  "44": {
+    "instr": "  %mul11 = and i32 %rem10, 56, !dbg !194",
+    "type": "BinOp"
+  },
+  "45": {
+    "instr": "  %sh_prom12 = zext nneg i32 %mul11 to i64, !dbg !195",
+    "type": "CastInst"
+  },
+  "46": {
+    "instr": "  %shl13 = shl nuw i64 %conv9, %sh_prom12, !dbg !195",
+    "type": "BinOp"
+  },
+  "47": {
+    "instr": "  %div141 = lshr i32 %i.1, 3, !dbg !196",
+    "type": "BinOp"
+  },
+  "48": {
+    "instr": "  %arrayidx15 = getelementptr inbounds nuw i64, ptr %s, i32 %div141, !dbg !197",
+    "type": "GetElementPtrInst"
+  },
+  "49": {
+    "instr": "  %3 = load i64, ptr %arrayidx15, align 8, !dbg !198",
+    "type": "LoadInst"
+  },
+  "50": {
+    "instr": "  %xor16 = xor i64 %3, %shl13, !dbg !198",
+    "type": "BinOp"
+  },
+  "51": {
+    "instr": "  store i64 %xor16, ptr %arrayidx15, align 8, !dbg !198",
+    "type": "StoreInst"
+  },
+  "52": {
+    "instr": "  %incdec.ptr8 = getelementptr inbounds nuw i8, ptr %in.addr.2, i32 1, !dbg !199",
+    "type": "GetElementPtrInst"
+  },
+  "53": {
+    "instr": "  %inc18 = add nuw i32 %i.1, 1, !dbg !200",
+    "type": "BinOp"
+  },
+  "55": {
+    "instr": "  %i.1.lcssa = phi i32 [ %i.1, %for.cond3 ], !dbg !187",
+    "type": "PHINode"
+  }
+}

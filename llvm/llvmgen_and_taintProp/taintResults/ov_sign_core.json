@@ -1,0 +1,77 @@
+{
+  "2": {
+    "instr": "  %vinegar = alloca [74 x i8], align 1",
+    "type": "AllocaInst"
+  },
+  "7": {
+    "instr": "  %h_vinegar_copy = alloca %struct.keccak_state, align 8",
+    "type": "AllocaInst"
+  },
+  "9": {
+    "instr": "  %h_vinegar = alloca %struct.keccak_state, align 8",
+    "type": "AllocaInst"
+  },
+  "14": {
+    "instr": "  %call4 = call i32 @pqov_uov_Ip_ref_hash_ctx_copy(ptr noundef nonnull %h_vinegar_copy, ptr noundef nonnull %h_m_salt_secret) #5, !dbg !211",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_ctx_copy"
+  },
+  "16": {
+    "instr": "  %call8 = call i32 @pqov_uov_Ip_ref_hash_update(ptr noundef nonnull %h_vinegar_copy, ptr noundef %sk, i32 noundef 32) #5, !dbg !213",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_update"
+  },
+  "23": {
+    "instr": "  %call9 = call i32 @pqov_uov_Ip_ref_hash_ctx_copy(ptr noundef nonnull %h_vinegar, ptr noundef nonnull %h_vinegar_copy) #5, !dbg !224",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_ctx_copy"
+  },
+  "24": {
+    "instr": "  %call10 = call i32 @pqov_uov_Ip_ref_hash_update(ptr noundef nonnull %h_vinegar, ptr noundef nonnull %ctr, i32 noundef 1) #5, !dbg !225",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_update"
+  },
+  "25": {
+    "instr": "  %call12 = call i32 @pqov_uov_Ip_ref_hash_final_digest(ptr noundef nonnull %vinegar, i32 noundef 74, ptr noundef nonnull %h_vinegar) #5, !dbg !226",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_final_digest"
+  },
+  "26": {
+    "instr": "  call fastcc void @ov_calc_l1_mat(ptr noundef nonnull %mat_l1, ptr noundef %sk, ptr noundef nonnull %vinegar) #5, !dbg !227",
+    "type": "CallInst",
+    "callee": "ov_calc_l1_mat"
+  },
+  "27": {
+    "instr": "  %P1 = getelementptr inbounds nuw i8, ptr %sk, i32 3362, !dbg !228",
+    "type": "GetElementPtrInst"
+  },
+  "28": {
+    "instr": "  call void @pqov_uov_Ip_ref_batch_quad_trimat_eval_gf256(ptr noundef nonnull %r_l1_F1, ptr noundef nonnull %P1, ptr noundef nonnull %vinegar, i32 noundef 74, i32 noundef 45) #5, !dbg !229",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_batch_quad_trimat_eval_gf256"
+  },
+  "39": {
+    "instr": "  %call28 = call i32 @pqov_uov_Ip_ref_hash_final_digest(ptr noundef null, i32 noundef 0, ptr noundef nonnull %h_vinegar_copy) #5, !dbg !246",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_final_digest"
+  },
+  "41": {
+    "instr": "  %call28.c = call i32 @pqov_uov_Ip_ref_hash_final_digest(ptr noundef null, i32 noundef 0, ptr noundef nonnull %h_vinegar_copy) #5, !dbg !246",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_final_digest"
+  },
+  "43": {
+    "instr": "  %call34 = call ptr @memcpy(ptr noundef %signature, ptr noundef nonnull %vinegar, i32 noundef 74) #6, !dbg !248",
+    "type": "CallInst",
+    "callee": "memcpy"
+  },
+  "46": {
+    "instr": "  %O = getelementptr inbounds nuw i8, ptr %sk, i32 32, !dbg !251",
+    "type": "GetElementPtrInst"
+  },
+  "47": {
+    "instr": "  call void @pqov_uov_Ip_ref_gf256mat_prod(ptr noundef nonnull %y, ptr noundef nonnull %O, i32 noundef 74, i32 noundef 45, ptr noundef nonnull %x_o1) #5, !dbg !252",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_gf256mat_prod"
+  }
+}

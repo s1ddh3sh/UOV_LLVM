@@ -1,0 +1,6 @@
+{
+  "2": {
+    "instr": "  %xor = xor i32 %x, %conv, !dbg !150",
+    "type": "BinOp"
+  }
+}

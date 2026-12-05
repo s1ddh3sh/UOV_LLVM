@@ -1,0 +1,14 @@
+{
+  "2": {
+    "instr": "  %x.addr.0 = phi ptr [ %x, %entry ], [ %incdec.ptr, %while.body ]",
+    "type": "PHINode"
+  },
+  "8": {
+    "instr": "  %incdec.ptr = getelementptr inbounds nuw i8, ptr %x.addr.0, i32 1, !dbg !153",
+    "type": "GetElementPtrInst"
+  },
+  "9": {
+    "instr": "  store i8 %conv, ptr %x.addr.0, align 1, !dbg !154",
+    "type": "StoreInst"
+  }
+}

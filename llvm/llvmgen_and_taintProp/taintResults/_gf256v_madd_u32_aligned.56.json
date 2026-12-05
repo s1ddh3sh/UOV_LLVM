@@ -1,0 +1,81 @@
+{
+  "2": {
+    "instr": "  call fastcc void @gf256_bmask_u32.57(ptr noundef nonnull %bm, i8 noundef zeroext %gf256_b) #5, !dbg !158",
+    "type": "CallInst",
+    "callee": "gf256_bmask_u32.57"
+  },
+  "7": {
+    "instr": "  %a.addr.0 = phi ptr [ %a, %entry ], [ %add.ptr, %while.body ]",
+    "type": "PHINode"
+  },
+  "11": {
+    "instr": "  %2 = load i32, ptr %a.addr.0, align 4, !dbg !165",
+    "type": "LoadInst"
+  },
+  "12": {
+    "instr": "  %call = call fastcc i32 @gf256v_mul_bmask_u32.59(i32 noundef %2, ptr noundef nonnull %bm) #5, !dbg !166",
+    "type": "CallInst",
+    "callee": "gf256v_mul_bmask_u32.59"
+  },
+  "13": {
+    "instr": "  %3 = load i32, ptr %accu_c.addr.0, align 4, !dbg !167",
+    "type": "LoadInst"
+  },
+  "14": {
+    "instr": "  %xor = xor i32 %3, %call, !dbg !167",
+    "type": "BinOp"
+  },
+  "15": {
+    "instr": "  store i32 %xor, ptr %accu_c.addr.0, align 4, !dbg !167",
+    "type": "StoreInst"
+  },
+  "16": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %a.addr.0, i32 4, !dbg !168",
+    "type": "GetElementPtrInst"
+  },
+  "20": {
+    "instr": "  %a.addr.0.lcssa = phi ptr [ %a.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "29": {
+    "instr": "  %arrayidx6 = getelementptr inbounds nuw i8, ptr %a.addr.0.lcssa, i32 %i.0, !dbg !183",
+    "type": "GetElementPtrInst"
+  },
+  "30": {
+    "instr": "  %5 = load i8, ptr %arrayidx6, align 1, !dbg !183",
+    "type": "LoadInst"
+  },
+  "32": {
+    "instr": "  store i8 %5, ptr %arrayidx7, align 1, !dbg !186",
+    "type": "StoreInst"
+  },
+  "35": {
+    "instr": "  %6 = load i32, ptr %t, align 4, !dbg !191",
+    "type": "LoadInst"
+  },
+  "36": {
+    "instr": "  %call9 = call fastcc i32 @gf256v_mul_bmask_u32.59(i32 noundef %6, ptr noundef nonnull %bm) #5, !dbg !192",
+    "type": "CallInst",
+    "callee": "gf256v_mul_bmask_u32.59"
+  },
+  "37": {
+    "instr": "  store i32 %call9, ptr %t, align 4, !dbg !193",
+    "type": "StoreInst"
+  },
+  "43": {
+    "instr": "  %7 = load i8, ptr %arrayidx14, align 1, !dbg !202",
+    "type": "LoadInst"
+  },
+  "45": {
+    "instr": "  %8 = load i8, ptr %arrayidx15, align 1, !dbg !205",
+    "type": "LoadInst"
+  },
+  "46": {
+    "instr": "  %xor171 = xor i8 %8, %7, !dbg !205",
+    "type": "BinOp"
+  },
+  "47": {
+    "instr": "  store i8 %xor171, ptr %arrayidx15, align 1, !dbg !205",
+    "type": "StoreInst"
+  }
+}

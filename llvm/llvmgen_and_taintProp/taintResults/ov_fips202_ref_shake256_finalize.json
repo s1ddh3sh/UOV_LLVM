@@ -1,0 +1,23 @@
+{
+  "0": {
+    "instr": "  %pos = getelementptr inbounds nuw i8, ptr %state, i32 200, !dbg !157",
+    "type": "GetElementPtrInst"
+  },
+  "1": {
+    "instr": "  %0 = load i32, ptr %pos, align 8, !dbg !157",
+    "type": "LoadInst"
+  },
+  "2": {
+    "instr": "  call fastcc void @keccak_finalize(ptr noundef %state, i32 noundef %0, i32 noundef 136, i8 noundef zeroext 31) #5, !dbg !158",
+    "type": "CallInst",
+    "callee": "keccak_finalize"
+  },
+  "3": {
+    "instr": "  %pos1 = getelementptr inbounds nuw i8, ptr %state, i32 200, !dbg !159",
+    "type": "GetElementPtrInst"
+  },
+  "4": {
+    "instr": "  store i32 136, ptr %pos1, align 8, !dbg !160",
+    "type": "StoreInst"
+  }
+}

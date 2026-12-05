@@ -1,0 +1,22 @@
+{
+  "6": {
+    "instr": "  %call1 = call dereferenceable_or_null(278087) ptr @calloc(i32 noundef 278087, i32 noundef 1) #5, !dbg !157",
+    "type": "CallInst",
+    "callee": "calloc"
+  },
+  "10": {
+    "instr": "  %call5 = call i32 @pqov_uov_Ip_ref_keypair(ptr noundef %call, ptr noundef %call1) #6, !dbg !165",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_keypair"
+  },
+  "11": {
+    "instr": "  %call6 = call i32 @pqov_uov_Ip_ref_sign(ptr noundef %call2, ptr noundef nonnull %smlen, ptr noundef nonnull %m, i64 noundef 32, ptr noundef %call1) #6, !dbg !167",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_sign"
+  },
+  "24": {
+    "instr": "  call void @free(ptr noundef %call1) #7, !dbg !179",
+    "type": "CallInst",
+    "callee": "free"
+  }
+}

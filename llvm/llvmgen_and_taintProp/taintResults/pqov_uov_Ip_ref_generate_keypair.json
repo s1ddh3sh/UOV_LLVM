@@ -1,0 +1,61 @@
+{
+  "3": {
+    "instr": "  %call = call ptr @memcpy(ptr noundef %sk, ptr noundef %sk_seed, i32 noundef 32) #5, !dbg !166",
+    "type": "CallInst",
+    "callee": "memcpy"
+  },
+  "4": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %buf, i32 16, !dbg !173",
+    "type": "GetElementPtrInst"
+  },
+  "5": {
+    "instr": "  %call4 = call i32 @pqov_uov_Ip_ref_hash_init(ptr noundef nonnull %hctx) #6, !dbg !188",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_init"
+  },
+  "6": {
+    "instr": "  %call5 = call i32 @pqov_uov_Ip_ref_hash_update(ptr noundef nonnull %hctx, ptr noundef %sk_seed, i32 noundef 32) #6, !dbg !189",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_update"
+  },
+  "7": {
+    "instr": "  %call7 = call i32 @pqov_uov_Ip_ref_hash_final_digest(ptr noundef nonnull %buf, i32 noundef 3346, ptr noundef nonnull %hctx) #6, !dbg !190",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_hash_final_digest"
+  },
+  "8": {
+    "instr": "  %O8 = getelementptr inbounds nuw i8, ptr %sk, i32 32, !dbg !191",
+    "type": "GetElementPtrInst"
+  },
+  "9": {
+    "instr": "  %call10 = call ptr @memcpy(ptr noundef nonnull %O8, ptr noundef nonnull %add.ptr, i32 noundef 3330) #5, !dbg !192",
+    "type": "CallInst",
+    "callee": "memcpy"
+  },
+  "12": {
+    "instr": "  %P1 = getelementptr inbounds nuw i8, ptr %sk, i32 3362, !dbg !211",
+    "type": "GetElementPtrInst"
+  },
+  "13": {
+    "instr": "  %call17 = call ptr @memcpy(ptr noundef nonnull %P1, ptr noundef %rpk, i32 noundef 124875) #5, !dbg !212",
+    "type": "CallInst",
+    "callee": "memcpy"
+  },
+  "17": {
+    "instr": "  %S = getelementptr inbounds nuw i8, ptr %sk, i32 128237, !dbg !218",
+    "type": "GetElementPtrInst"
+  },
+  "18": {
+    "instr": "  %P126 = getelementptr inbounds nuw i8, ptr %sk, i32 3362, !dbg !219",
+    "type": "GetElementPtrInst"
+  },
+  "19": {
+    "instr": "  %O28 = getelementptr inbounds nuw i8, ptr %sk, i32 32, !dbg !220",
+    "type": "GetElementPtrInst"
+  },
+  "20": {
+    "instr": "  call void @pqov_uov_Ip_ref_calculate_F2_P3(ptr noundef nonnull %S, ptr noundef nonnull %add.ptr24, ptr noundef nonnull %P126, ptr noundef nonnull %add.ptr20, ptr noundef nonnull %O28) #6, !dbg !221",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_calculate_F2_P3"
+  }
+}

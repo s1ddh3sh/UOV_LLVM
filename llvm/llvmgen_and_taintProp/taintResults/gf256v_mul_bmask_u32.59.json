@@ -1,0 +1,290 @@
+{
+  "0": {
+    "instr": "  %0 = load i32, ptr %bm, align 4, !dbg !150",
+    "type": "LoadInst"
+  },
+  "1": {
+    "instr": "  %and = and i32 %a, %0, !dbg !151",
+    "type": "BinOp"
+  },
+  "2": {
+    "instr": "  %xor = shl i32 %a, 1, !dbg !154",
+    "type": "BinOp"
+  },
+  "3": {
+    "instr": "  %shl = and i32 %xor, -16843010, !dbg !154",
+    "type": "BinOp"
+  },
+  "4": {
+    "instr": "  %and1 = lshr i32 %a, 7, !dbg !155",
+    "type": "BinOp"
+  },
+  "5": {
+    "instr": "  %shr = and i32 %and1, 16843009, !dbg !155",
+    "type": "BinOp"
+  },
+  "6": {
+    "instr": "  %mul = mul nuw nsw i32 %shr, 27, !dbg !156",
+    "type": "BinOp"
+  },
+  "7": {
+    "instr": "  %xor2 = xor i32 %shl, %mul, !dbg !157",
+    "type": "BinOp"
+  },
+  "8": {
+    "instr": "  %arrayidx3 = getelementptr inbounds nuw i8, ptr %bm, i32 4, !dbg !158",
+    "type": "GetElementPtrInst"
+  },
+  "9": {
+    "instr": "  %1 = load i32, ptr %arrayidx3, align 4, !dbg !158",
+    "type": "LoadInst"
+  },
+  "10": {
+    "instr": "  %and4 = and i32 %xor2, %1, !dbg !159",
+    "type": "BinOp"
+  },
+  "11": {
+    "instr": "  %xor5 = xor i32 %and, %and4, !dbg !160",
+    "type": "BinOp"
+  },
+  "12": {
+    "instr": "  %xor7 = shl i32 %xor2, 1, !dbg !161",
+    "type": "BinOp"
+  },
+  "13": {
+    "instr": "  %shl8 = and i32 %xor7, -16843010, !dbg !161",
+    "type": "BinOp"
+  },
+  "14": {
+    "instr": "  %and6 = lshr i32 %xor2, 7, !dbg !162",
+    "type": "BinOp"
+  },
+  "15": {
+    "instr": "  %shr9 = and i32 %and6, 16843009, !dbg !162",
+    "type": "BinOp"
+  },
+  "16": {
+    "instr": "  %mul10 = mul nuw nsw i32 %shr9, 27, !dbg !163",
+    "type": "BinOp"
+  },
+  "17": {
+    "instr": "  %xor11 = xor i32 %shl8, %mul10, !dbg !164",
+    "type": "BinOp"
+  },
+  "18": {
+    "instr": "  %arrayidx12 = getelementptr inbounds nuw i8, ptr %bm, i32 8, !dbg !165",
+    "type": "GetElementPtrInst"
+  },
+  "19": {
+    "instr": "  %2 = load i32, ptr %arrayidx12, align 4, !dbg !165",
+    "type": "LoadInst"
+  },
+  "20": {
+    "instr": "  %and13 = and i32 %xor11, %2, !dbg !166",
+    "type": "BinOp"
+  },
+  "21": {
+    "instr": "  %xor14 = xor i32 %xor5, %and13, !dbg !167",
+    "type": "BinOp"
+  },
+  "22": {
+    "instr": "  %xor16 = shl i32 %xor11, 1, !dbg !168",
+    "type": "BinOp"
+  },
+  "23": {
+    "instr": "  %shl17 = and i32 %xor16, -16843010, !dbg !168",
+    "type": "BinOp"
+  },
+  "24": {
+    "instr": "  %and15 = lshr i32 %xor11, 7, !dbg !169",
+    "type": "BinOp"
+  },
+  "25": {
+    "instr": "  %shr18 = and i32 %and15, 16843009, !dbg !169",
+    "type": "BinOp"
+  },
+  "26": {
+    "instr": "  %mul19 = mul nuw nsw i32 %shr18, 27, !dbg !170",
+    "type": "BinOp"
+  },
+  "27": {
+    "instr": "  %xor20 = xor i32 %shl17, %mul19, !dbg !171",
+    "type": "BinOp"
+  },
+  "28": {
+    "instr": "  %arrayidx21 = getelementptr inbounds nuw i8, ptr %bm, i32 12, !dbg !172",
+    "type": "GetElementPtrInst"
+  },
+  "29": {
+    "instr": "  %3 = load i32, ptr %arrayidx21, align 4, !dbg !172",
+    "type": "LoadInst"
+  },
+  "30": {
+    "instr": "  %and22 = and i32 %xor20, %3, !dbg !173",
+    "type": "BinOp"
+  },
+  "31": {
+    "instr": "  %xor23 = xor i32 %xor14, %and22, !dbg !174",
+    "type": "BinOp"
+  },
+  "32": {
+    "instr": "  %xor25 = shl i32 %xor20, 1, !dbg !175",
+    "type": "BinOp"
+  },
+  "33": {
+    "instr": "  %shl26 = and i32 %xor25, -16843010, !dbg !175",
+    "type": "BinOp"
+  },
+  "34": {
+    "instr": "  %and24 = lshr i32 %xor20, 7, !dbg !176",
+    "type": "BinOp"
+  },
+  "35": {
+    "instr": "  %shr27 = and i32 %and24, 16843009, !dbg !176",
+    "type": "BinOp"
+  },
+  "36": {
+    "instr": "  %mul28 = mul nuw nsw i32 %shr27, 27, !dbg !177",
+    "type": "BinOp"
+  },
+  "37": {
+    "instr": "  %xor29 = xor i32 %shl26, %mul28, !dbg !178",
+    "type": "BinOp"
+  },
+  "38": {
+    "instr": "  %arrayidx30 = getelementptr inbounds nuw i8, ptr %bm, i32 16, !dbg !179",
+    "type": "GetElementPtrInst"
+  },
+  "39": {
+    "instr": "  %4 = load i32, ptr %arrayidx30, align 4, !dbg !179",
+    "type": "LoadInst"
+  },
+  "40": {
+    "instr": "  %and31 = and i32 %xor29, %4, !dbg !180",
+    "type": "BinOp"
+  },
+  "41": {
+    "instr": "  %xor32 = xor i32 %xor23, %and31, !dbg !181",
+    "type": "BinOp"
+  },
+  "42": {
+    "instr": "  %xor34 = shl i32 %xor29, 1, !dbg !182",
+    "type": "BinOp"
+  },
+  "43": {
+    "instr": "  %shl35 = and i32 %xor34, -16843010, !dbg !182",
+    "type": "BinOp"
+  },
+  "44": {
+    "instr": "  %and33 = lshr i32 %xor29, 7, !dbg !183",
+    "type": "BinOp"
+  },
+  "45": {
+    "instr": "  %shr36 = and i32 %and33, 16843009, !dbg !183",
+    "type": "BinOp"
+  },
+  "46": {
+    "instr": "  %mul37 = mul nuw nsw i32 %shr36, 27, !dbg !184",
+    "type": "BinOp"
+  },
+  "47": {
+    "instr": "  %xor38 = xor i32 %shl35, %mul37, !dbg !185",
+    "type": "BinOp"
+  },
+  "48": {
+    "instr": "  %arrayidx39 = getelementptr inbounds nuw i8, ptr %bm, i32 20, !dbg !186",
+    "type": "GetElementPtrInst"
+  },
+  "49": {
+    "instr": "  %5 = load i32, ptr %arrayidx39, align 4, !dbg !186",
+    "type": "LoadInst"
+  },
+  "50": {
+    "instr": "  %and40 = and i32 %xor38, %5, !dbg !187",
+    "type": "BinOp"
+  },
+  "51": {
+    "instr": "  %xor41 = xor i32 %xor32, %and40, !dbg !188",
+    "type": "BinOp"
+  },
+  "52": {
+    "instr": "  %xor43 = shl i32 %xor38, 1, !dbg !189",
+    "type": "BinOp"
+  },
+  "53": {
+    "instr": "  %shl44 = and i32 %xor43, -16843010, !dbg !189",
+    "type": "BinOp"
+  },
+  "54": {
+    "instr": "  %and42 = lshr i32 %xor38, 7, !dbg !190",
+    "type": "BinOp"
+  },
+  "55": {
+    "instr": "  %shr45 = and i32 %and42, 16843009, !dbg !190",
+    "type": "BinOp"
+  },
+  "56": {
+    "instr": "  %mul46 = mul nuw nsw i32 %shr45, 27, !dbg !191",
+    "type": "BinOp"
+  },
+  "57": {
+    "instr": "  %xor47 = xor i32 %shl44, %mul46, !dbg !192",
+    "type": "BinOp"
+  },
+  "58": {
+    "instr": "  %arrayidx48 = getelementptr inbounds nuw i8, ptr %bm, i32 24, !dbg !193",
+    "type": "GetElementPtrInst"
+  },
+  "59": {
+    "instr": "  %6 = load i32, ptr %arrayidx48, align 4, !dbg !193",
+    "type": "LoadInst"
+  },
+  "60": {
+    "instr": "  %and49 = and i32 %xor47, %6, !dbg !194",
+    "type": "BinOp"
+  },
+  "61": {
+    "instr": "  %xor50 = xor i32 %xor41, %and49, !dbg !195",
+    "type": "BinOp"
+  },
+  "62": {
+    "instr": "  %xor52 = shl i32 %xor47, 1, !dbg !196",
+    "type": "BinOp"
+  },
+  "63": {
+    "instr": "  %shl53 = and i32 %xor52, -16843010, !dbg !196",
+    "type": "BinOp"
+  },
+  "64": {
+    "instr": "  %and51 = lshr i32 %xor47, 7, !dbg !197",
+    "type": "BinOp"
+  },
+  "65": {
+    "instr": "  %shr54 = and i32 %and51, 16843009, !dbg !197",
+    "type": "BinOp"
+  },
+  "66": {
+    "instr": "  %mul55 = mul nuw nsw i32 %shr54, 27, !dbg !198",
+    "type": "BinOp"
+  },
+  "67": {
+    "instr": "  %xor56 = xor i32 %shl53, %mul55, !dbg !199",
+    "type": "BinOp"
+  },
+  "68": {
+    "instr": "  %arrayidx57 = getelementptr inbounds nuw i8, ptr %bm, i32 28, !dbg !200",
+    "type": "GetElementPtrInst"
+  },
+  "69": {
+    "instr": "  %7 = load i32, ptr %arrayidx57, align 4, !dbg !200",
+    "type": "LoadInst"
+  },
+  "70": {
+    "instr": "  %and58 = and i32 %xor56, %7, !dbg !201",
+    "type": "BinOp"
+  },
+  "71": {
+    "instr": "  %xor59 = xor i32 %xor50, %and58, !dbg !202",
+    "type": "BinOp"
+  }
+}

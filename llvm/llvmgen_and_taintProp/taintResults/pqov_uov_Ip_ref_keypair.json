@@ -1,0 +1,16 @@
+{
+  "0": {
+    "instr": "  %sk_seed = alloca [32 x i8], align 1",
+    "type": "AllocaInst"
+  },
+  "1": {
+    "instr": "  call void @pqov_uov_Ip_ref_randombytes(ptr noundef nonnull %sk_seed, i64 noundef 32) #5, !dbg !152",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_randombytes"
+  },
+  "2": {
+    "instr": "  %call = call i32 @pqov_uov_Ip_ref_generate_keypair(ptr noundef %pk, ptr noundef %sk, ptr noundef nonnull %sk_seed) #5, !dbg !153",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_generate_keypair"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "0": {
+    "instr": "  %shr = lshr i32 %b, %i, !dbg !149",
+    "type": "BinOp"
+  },
+  "1": {
+    "instr": "  %and = and i32 %shr, 1, !dbg !150",
+    "type": "BinOp"
+  },
+  "2": {
+    "instr": "  %sub = sub nsw i32 0, %and, !dbg !151",
+    "type": "BinOp"
+  },
+  "3": {
+    "instr": "  %call = call fastcc i32 @gf_value_barrier_u32.49(i32 noundef %sub) #5, !dbg !152",
+    "type": "CallInst",
+    "callee": "gf_value_barrier_u32.49"
+  }
+}

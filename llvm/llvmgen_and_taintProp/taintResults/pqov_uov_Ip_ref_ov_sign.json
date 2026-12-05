@@ -1,0 +1,7 @@
+{
+  "0": {
+    "instr": "  %call = call fastcc i32 @ov_sign_core(ptr noundef %signature, ptr noundef %sk, ptr noundef %message, i32 noundef %mlen) #5, !dbg !165",
+    "type": "CallInst",
+    "callee": "ov_sign_core"
+  }
+}

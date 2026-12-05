@@ -1,0 +1,21 @@
+{
+  "0": {
+    "instr": "  call void @ov_fips202_ref_shake256_finalize(ptr noundef %ctx) #5, !dbg !165",
+    "type": "CallInst",
+    "callee": "ov_fips202_ref_shake256_finalize"
+  },
+  "2": {
+    "instr": "  call void @ov_fips202_ref_shake256_squeezeblocks(ptr noundef %out, i32 noundef %div, ptr noundef %ctx) #5, !dbg !168",
+    "type": "CallInst",
+    "callee": "ov_fips202_ref_shake256_squeezeblocks"
+  },
+  "6": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %out, i32 %mul1, !dbg !172",
+    "type": "GetElementPtrInst"
+  },
+  "7": {
+    "instr": "  call void @ov_fips202_ref_shake256_squeeze(ptr noundef %add.ptr, i32 noundef %sub, ptr noundef %ctx) #5, !dbg !173",
+    "type": "CallInst",
+    "callee": "ov_fips202_ref_shake256_squeeze"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "0": {
+    "instr": "  %0 = ptrtoint ptr %accu_b to i32, !dbg !152",
+    "type": "CastInst"
+  },
+  "2": {
+    "instr": "  %2 = or i32 %0, %1, !dbg !155",
+    "type": "BinOp"
+  },
+  "3": {
+    "instr": "  %3 = and i32 %2, 3, !dbg !155",
+    "type": "BinOp"
+  },
+  "4": {
+    "instr": "  %or.cond = icmp ne i32 %3, 0, !dbg !155",
+    "type": "CmpInst"
+  },
+  "6": {
+    "instr": "  %or.cond2 = or i1 %or.cond, %cmp, !dbg !155",
+    "type": "BinOp"
+  },
+  "9": {
+    "instr": "  call fastcc void @_gf256v_add_u32_aligned.32(ptr noundef %accu_b, ptr noundef %a, i32 noundef %_num_byte) #5, !dbg !158",
+    "type": "CallInst",
+    "callee": "_gf256v_add_u32_aligned.32"
+  },
+  "13": {
+    "instr": "  %accu_b.addr.0 = phi ptr [ %add.ptr6, %while.body ], [ %accu_b, %while.cond.preheader ]",
+    "type": "PHINode"
+  },
+  "18": {
+    "instr": "  %accu_b.addr.0.lcssa = phi ptr [ %accu_b.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "20": {
+    "instr": "  %call = call fastcc i32 @_load_u32.33(ptr noundef %accu_b.addr.0) #5, !dbg !163",
+    "type": "CallInst",
+    "callee": "_load_u32.33"
+  },
+  "22": {
+    "instr": "  %xor = xor i32 %call, %call5, !dbg !166",
+    "type": "BinOp"
+  },
+  "23": {
+    "instr": "  call fastcc void @_store_u32.34(ptr noundef %accu_b.addr.0, i32 noundef %xor) #5, !dbg !167",
+    "type": "CallInst",
+    "callee": "_store_u32.34"
+  },
+  "25": {
+    "instr": "  %add.ptr6 = getelementptr inbounds nuw i8, ptr %accu_b.addr.0, i32 4, !dbg !169",
+    "type": "GetElementPtrInst"
+  },
+  "34": {
+    "instr": "  %arrayidx10 = getelementptr inbounds nuw i8, ptr %accu_b.addr.0.lcssa, i32 %dec, !dbg !177",
+    "type": "GetElementPtrInst"
+  },
+  "35": {
+    "instr": "  %5 = load i8, ptr %arrayidx10, align 1, !dbg !178",
+    "type": "LoadInst"
+  },
+  "36": {
+    "instr": "  %xor121 = xor i8 %5, %4, !dbg !178",
+    "type": "BinOp"
+  },
+  "37": {
+    "instr": "  store i8 %xor121, ptr %arrayidx10, align 1, !dbg !178",
+    "type": "StoreInst"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "0": {
+    "instr": "  call fastcc void @keccak_init(ptr noundef %state) #5, !dbg !157",
+    "type": "CallInst",
+    "callee": "keccak_init"
+  },
+  "1": {
+    "instr": "  %pos = getelementptr inbounds nuw i8, ptr %state, i32 200, !dbg !158",
+    "type": "GetElementPtrInst"
+  },
+  "2": {
+    "instr": "  store i32 0, ptr %pos, align 8, !dbg !159",
+    "type": "StoreInst"
+  }
+}

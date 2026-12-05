@@ -1,0 +1,58 @@
+{
+  "6": {
+    "instr": "  %trimat.addr.0 = phi ptr [ %trimat, %entry ], [ %add.ptr4, %for.body ]",
+    "type": "PHINode"
+  },
+  "10": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %x, i32 %i.0, !dbg !167",
+    "type": "GetElementPtrInst"
+  },
+  "11": {
+    "instr": "  call void @pqov_uov_Ip_ref_gf256mat_prod(ptr noundef nonnull %tmp, ptr noundef %trimat.addr.0, i32 noundef %size_batch, i32 noundef %sub1, ptr noundef %add.ptr) #5, !dbg !168",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_gf256mat_prod"
+  },
+  "12": {
+    "instr": "  %arrayidx = getelementptr inbounds nuw i8, ptr %x, i32 %i.0, !dbg !169",
+    "type": "GetElementPtrInst"
+  },
+  "13": {
+    "instr": "  %1 = load i8, ptr %arrayidx, align 1, !dbg !169",
+    "type": "LoadInst"
+  },
+  "14": {
+    "instr": "  call fastcc void @_gf256v_madd_u32.44(ptr noundef %y, ptr noundef nonnull %tmp, i8 noundef zeroext %1, i32 noundef %size_batch) #5, !dbg !170",
+    "type": "CallInst",
+    "callee": "_gf256v_madd_u32.44"
+  },
+  "17": {
+    "instr": "  %add.ptr4 = getelementptr inbounds nuw i8, ptr %trimat.addr.0, i32 %mul, !dbg !173",
+    "type": "GetElementPtrInst"
+  },
+  "20": {
+    "instr": "  %trimat.addr.0.lcssa = phi ptr [ %trimat.addr.0, %for.cond ]",
+    "type": "PHINode"
+  },
+  "29": {
+    "instr": "  %add.ptr12 = getelementptr inbounds nuw i8, ptr %x, i32 %i5.0, !dbg !197",
+    "type": "GetElementPtrInst"
+  },
+  "30": {
+    "instr": "  %arrayidx13 = getelementptr inbounds nuw i8, ptr %x, i32 %i5.0, !dbg !198",
+    "type": "GetElementPtrInst"
+  },
+  "31": {
+    "instr": "  %2 = load i8, ptr %arrayidx13, align 1, !dbg !198",
+    "type": "LoadInst"
+  },
+  "33": {
+    "instr": "  call fastcc void @_gf256v_madd_u32.44(ptr noundef nonnull %add.ptr11, ptr noundef %add.ptr12, i8 noundef zeroext %2, i32 noundef %sub14) #5, !dbg !200",
+    "type": "CallInst",
+    "callee": "_gf256v_madd_u32.44"
+  },
+  "38": {
+    "instr": "  call void @pqov_uov_Ip_ref_gf256mat_prod(ptr noundef nonnull %tmp, ptr noundef %trimat.addr.0.lcssa, i32 noundef %size_batch, i32 noundef 120, ptr noundef nonnull %quad_terms) #5, !dbg !207",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_gf256mat_prod"
+  }
+}

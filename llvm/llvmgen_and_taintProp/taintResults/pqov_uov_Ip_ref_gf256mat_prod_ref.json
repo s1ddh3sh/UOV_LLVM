@@ -1,0 +1,23 @@
+{
+  "2": {
+    "instr": "  %matA.addr.0 = phi ptr [ %matA, %entry ], [ %add.ptr, %for.body ]",
+    "type": "PHINode"
+  },
+  "6": {
+    "instr": "  %arrayidx = getelementptr inbounds nuw i8, ptr %b, i32 %i.0, !dbg !163",
+    "type": "GetElementPtrInst"
+  },
+  "7": {
+    "instr": "  %0 = load i8, ptr %arrayidx, align 1, !dbg !163",
+    "type": "LoadInst"
+  },
+  "8": {
+    "instr": "  call fastcc void @_gf256v_madd_u32.55(ptr noundef %c, ptr noundef %matA.addr.0, i8 noundef zeroext %0, i32 noundef %n_A_vec_byte) #5, !dbg !165",
+    "type": "CallInst",
+    "callee": "_gf256v_madd_u32.55"
+  },
+  "9": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %matA.addr.0, i32 %n_A_vec_byte, !dbg !166",
+    "type": "GetElementPtrInst"
+  }
+}

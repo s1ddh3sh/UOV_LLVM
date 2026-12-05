@@ -1,0 +1,7 @@
+{
+  "0": {
+    "instr": "  call void @ov_fips202_ref_shake256_absorb(ptr noundef %ctx, ptr noundef %mesg, i32 noundef %mlen) #5, !dbg !167",
+    "type": "CallInst",
+    "callee": "ov_fips202_ref_shake256_absorb"
+  }
+}

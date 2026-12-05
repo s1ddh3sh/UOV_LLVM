@@ -1,0 +1,32 @@
+{
+  "3": {
+    "instr": "  %out.addr.0 = phi ptr [ %out, %entry ], [ %add.ptr1, %for.end ]",
+    "type": "PHINode"
+  },
+  "6": {
+    "instr": "  call fastcc void @KeccakF1600_StatePermute(ptr noundef %s) #5, !dbg !154",
+    "type": "CallInst",
+    "callee": "KeccakF1600_StatePermute"
+  },
+  "12": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %out.addr.0, i32 %mul, !dbg !165",
+    "type": "GetElementPtrInst"
+  },
+  "13": {
+    "instr": "  %arrayidx = getelementptr inbounds nuw i64, ptr %s, i32 %i.0, !dbg !166",
+    "type": "GetElementPtrInst"
+  },
+  "14": {
+    "instr": "  %1 = load i64, ptr %arrayidx, align 8, !dbg !166",
+    "type": "LoadInst"
+  },
+  "15": {
+    "instr": "  call fastcc void @store64(ptr noundef %add.ptr, i64 noundef %1) #5, !dbg !167",
+    "type": "CallInst",
+    "callee": "store64"
+  },
+  "18": {
+    "instr": "  %add.ptr1 = getelementptr inbounds nuw i8, ptr %out.addr.0, i32 %r, !dbg !173",
+    "type": "GetElementPtrInst"
+  }
+}

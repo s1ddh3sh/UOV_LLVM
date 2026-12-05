@@ -1,0 +1,19 @@
+{
+  "4": {
+    "instr": "  %conv = zext i8 %b to i32, !dbg !157",
+    "type": "CastInst"
+  },
+  "5": {
+    "instr": "  %call = call fastcc i32 @gf_bit_mask_u32.48(i32 noundef %conv, i32 noundef %i.0) #5, !dbg !159",
+    "type": "CallInst",
+    "callee": "gf_bit_mask_u32.48"
+  },
+  "6": {
+    "instr": "  %arrayidx = getelementptr inbounds nuw i32, ptr %bm, i32 %i.0, !dbg !160",
+    "type": "GetElementPtrInst"
+  },
+  "7": {
+    "instr": "  store i32 %call, ptr %arrayidx, align 4, !dbg !161",
+    "type": "StoreInst"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "0": {
+    "instr": "  %pos = getelementptr inbounds nuw i8, ptr %state, i32 200, !dbg !163",
+    "type": "GetElementPtrInst"
+  },
+  "1": {
+    "instr": "  %0 = load i32, ptr %pos, align 8, !dbg !163",
+    "type": "LoadInst"
+  },
+  "2": {
+    "instr": "  %call = call fastcc i32 @keccak_absorb(ptr noundef %state, i32 noundef %0, i32 noundef 136, ptr noundef %in, i32 noundef %inlen) #5, !dbg !164",
+    "type": "CallInst",
+    "callee": "keccak_absorb"
+  },
+  "3": {
+    "instr": "  %pos1 = getelementptr inbounds nuw i8, ptr %state, i32 200, !dbg !165",
+    "type": "GetElementPtrInst"
+  },
+  "4": {
+    "instr": "  store i32 %call, ptr %pos1, align 8, !dbg !166",
+    "type": "StoreInst"
+  }
+}

@@ -1,0 +1,7 @@
+{
+    "l1_mat_from_s": {
+        "secret-buf": "S",
+        "eph_secret": "vinegar",
+        "output": "mat_l1"
+    }
+}

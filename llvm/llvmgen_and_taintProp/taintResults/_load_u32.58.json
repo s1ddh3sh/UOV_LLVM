@@ -1,0 +1,11 @@
+{
+  "1": {
+    "instr": "  %call = call ptr @memcpy(ptr noundef nonnull %r, ptr noundef %a, i32 noundef 4) #5, !dbg !151",
+    "type": "CallInst",
+    "callee": "memcpy"
+  },
+  "2": {
+    "instr": "  %0 = load i32, ptr %r, align 4, !dbg !152",
+    "type": "LoadInst"
+  }
+}

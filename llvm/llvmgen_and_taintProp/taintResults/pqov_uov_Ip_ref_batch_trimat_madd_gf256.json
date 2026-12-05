@@ -1,0 +1,44 @@
+{
+  "3": {
+    "instr": "  %btriA.addr.0 = phi ptr [ %btriA, %entry ], [ %add.ptr9, %for.inc10 ]",
+    "type": "PHINode"
+  },
+  "4": {
+    "instr": "  %bC.addr.0 = phi ptr [ %bC, %entry ], [ %bC.addr.1.lcssa, %for.inc10 ]",
+    "type": "PHINode"
+  },
+  "9": {
+    "instr": "  %bC.addr.1 = phi ptr [ %add.ptr6, %for.body3 ], [ %bC.addr.0, %for.cond1.preheader ]",
+    "type": "PHINode"
+  },
+  "14": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %B, i32 %mul, !dbg !181",
+    "type": "GetElementPtrInst"
+  },
+  "15": {
+    "instr": "  %add.ptr4 = getelementptr inbounds nuw i8, ptr %add.ptr, i32 %i.0, !dbg !182",
+    "type": "GetElementPtrInst"
+  },
+  "16": {
+    "instr": "  call void @pqov_uov_Ip_ref_gf256mat_prod(ptr noundef nonnull %tmp_c, ptr noundef %btriA.addr.0, i32 noundef %size_batch, i32 noundef %sub, ptr noundef %add.ptr4) #5, !dbg !183",
+    "type": "CallInst",
+    "callee": "pqov_uov_Ip_ref_gf256mat_prod"
+  },
+  "17": {
+    "instr": "  call fastcc void @_gf256v_add_u32.31(ptr noundef %bC.addr.1, ptr noundef nonnull %tmp_c, i32 noundef %size_batch) #5, !dbg !184",
+    "type": "CallInst",
+    "callee": "_gf256v_add_u32.31"
+  },
+  "18": {
+    "instr": "  %add.ptr6 = getelementptr inbounds nuw i8, ptr %bC.addr.1, i32 %size_batch, !dbg !185",
+    "type": "GetElementPtrInst"
+  },
+  "21": {
+    "instr": "  %bC.addr.1.lcssa = phi ptr [ %bC.addr.1, %for.cond1 ]",
+    "type": "PHINode"
+  },
+  "24": {
+    "instr": "  %add.ptr9 = getelementptr inbounds nuw i8, ptr %btriA.addr.0, i32 %mul8, !dbg !193",
+    "type": "GetElementPtrInst"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "3": {
+    "instr": "  %1 = ptrtoint ptr %a to i32",
+    "type": "CastInst"
+  },
+  "4": {
+    "instr": "  %2 = or i32 %0, %1, !dbg !156",
+    "type": "BinOp"
+  },
+  "5": {
+    "instr": "  %3 = and i32 %2, 3, !dbg !156",
+    "type": "BinOp"
+  },
+  "6": {
+    "instr": "  %or.cond = icmp ne i32 %3, 0, !dbg !156",
+    "type": "CmpInst"
+  },
+  "8": {
+    "instr": "  %or.cond2 = or i1 %or.cond, %cmp, !dbg !156",
+    "type": "BinOp"
+  },
+  "10": {
+    "instr": "  call fastcc void @_gf256v_madd_u32_aligned.56(ptr noundef %accu_c, ptr noundef %a, i8 noundef zeroext %gf256_b, i32 noundef %_num_byte) #5, !dbg !158",
+    "type": "CallInst",
+    "callee": "_gf256v_madd_u32_aligned.56"
+  },
+  "12": {
+    "instr": "  call fastcc void @gf256_bmask_u32.57(ptr noundef nonnull %bm, i8 noundef zeroext %gf256_b) #5, !dbg !166",
+    "type": "CallInst",
+    "callee": "gf256_bmask_u32.57"
+  },
+  "15": {
+    "instr": "  %a.addr.0 = phi ptr [ %a, %if.end ], [ %add.ptr, %while.body ]",
+    "type": "PHINode"
+  },
+  "16": {
+    "instr": "  %accu_c.addr.0 = phi ptr [ %accu_c, %if.end ], [ %add.ptr8, %while.body ]",
+    "type": "PHINode"
+  },
+  "19": {
+    "instr": "  %call = call fastcc i32 @_load_u32.58(ptr noundef %accu_c.addr.0) #5, !dbg !176",
+    "type": "CallInst",
+    "callee": "_load_u32.58"
+  },
+  "20": {
+    "instr": "  %call5 = call fastcc i32 @_load_u32.58(ptr noundef %a.addr.0) #5, !dbg !178",
+    "type": "CallInst",
+    "callee": "_load_u32.58"
+  },
+  "21": {
+    "instr": "  %call7 = call fastcc i32 @gf256v_mul_bmask_u32.59(i32 noundef %call5, ptr noundef nonnull %bm) #5, !dbg !179",
+    "type": "CallInst",
+    "callee": "gf256v_mul_bmask_u32.59"
+  },
+  "22": {
+    "instr": "  %xor = xor i32 %call, %call7, !dbg !180",
+    "type": "BinOp"
+  },
+  "23": {
+    "instr": "  call fastcc void @_store_u32.60(ptr noundef %accu_c.addr.0, i32 noundef %xor) #5, !dbg !181",
+    "type": "CallInst",
+    "callee": "_store_u32.60"
+  },
+  "24": {
+    "instr": "  %add.ptr = getelementptr inbounds nuw i8, ptr %a.addr.0, i32 4, !dbg !182",
+    "type": "GetElementPtrInst"
+  },
+  "25": {
+    "instr": "  %add.ptr8 = getelementptr inbounds nuw i8, ptr %accu_c.addr.0, i32 4, !dbg !183",
+    "type": "GetElementPtrInst"
+  },
+  "29": {
+    "instr": "  %a.addr.0.lcssa = phi ptr [ %a.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "30": {
+    "instr": "  %accu_c.addr.0.lcssa = phi ptr [ %accu_c.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "37": {
+    "instr": "  %arrayidx = getelementptr inbounds nuw i8, ptr %a.addr.0.lcssa, i32 %i.0, !dbg !197",
+    "type": "GetElementPtrInst"
+  },
+  "38": {
+    "instr": "  %4 = load i8, ptr %arrayidx, align 1, !dbg !197",
+    "type": "LoadInst"
+  },
+  "40": {
+    "instr": "  store i8 %4, ptr %arrayidx13, align 1, !dbg !200",
+    "type": "StoreInst"
+  },
+  "43": {
+    "instr": "  %5 = load i32, ptr %t, align 4, !dbg !205",
+    "type": "LoadInst"
+  },
+  "44": {
+    "instr": "  %call15 = call fastcc i32 @gf256v_mul_bmask_u32.59(i32 noundef %5, ptr noundef nonnull %bm) #5, !dbg !206",
+    "type": "CallInst",
+    "callee": "gf256v_mul_bmask_u32.59"
+  },
+  "45": {
+    "instr": "  store i32 %call15, ptr %t, align 4, !dbg !207",
+    "type": "StoreInst"
+  },
+  "51": {
+    "instr": "  %6 = load i8, ptr %arrayidx20, align 1, !dbg !216",
+    "type": "LoadInst"
+  },
+  "52": {
+    "instr": "  %arrayidx21 = getelementptr inbounds nuw i8, ptr %accu_c.addr.0.lcssa, i32 %i16.0, !dbg !218",
+    "type": "GetElementPtrInst"
+  },
+  "53": {
+    "instr": "  %7 = load i8, ptr %arrayidx21, align 1, !dbg !219",
+    "type": "LoadInst"
+  },
+  "54": {
+    "instr": "  %xor231 = xor i8 %7, %6, !dbg !219",
+    "type": "BinOp"
+  },
+  "55": {
+    "instr": "  store i8 %xor231, ptr %arrayidx21, align 1, !dbg !219",
+    "type": "StoreInst"
+  }
+}

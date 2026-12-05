@@ -1,0 +1,42 @@
+{
+  "5": {
+    "instr": "  %accu_b.addr.0 = phi ptr [ %accu_b, %entry ], [ %add.ptr2, %while.body ]",
+    "type": "PHINode"
+  },
+  "9": {
+    "instr": "  %accu_b.addr.0.lcssa = phi ptr [ %accu_b.addr.0, %while.cond ]",
+    "type": "PHINode"
+  },
+  "13": {
+    "instr": "  %4 = load i32, ptr %accu_b.addr.0, align 4, !dbg !160",
+    "type": "LoadInst"
+  },
+  "14": {
+    "instr": "  %xor = xor i32 %4, %3, !dbg !160",
+    "type": "BinOp"
+  },
+  "15": {
+    "instr": "  store i32 %xor, ptr %accu_b.addr.0, align 4, !dbg !160",
+    "type": "StoreInst"
+  },
+  "17": {
+    "instr": "  %add.ptr2 = getelementptr inbounds nuw i8, ptr %accu_b.addr.0, i32 4, !dbg !162",
+    "type": "GetElementPtrInst"
+  },
+  "26": {
+    "instr": "  %arrayidx6 = getelementptr inbounds nuw i8, ptr %accu_b.addr.0.lcssa, i32 %dec, !dbg !170",
+    "type": "GetElementPtrInst"
+  },
+  "27": {
+    "instr": "  %6 = load i8, ptr %arrayidx6, align 1, !dbg !171",
+    "type": "LoadInst"
+  },
+  "28": {
+    "instr": "  %xor81 = xor i8 %6, %5, !dbg !171",
+    "type": "BinOp"
+  },
+  "29": {
+    "instr": "  store i8 %xor81, ptr %arrayidx6, align 1, !dbg !171",
+    "type": "StoreInst"
+  }
+}

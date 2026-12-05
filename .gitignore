@@ -7,3 +7,8 @@ PQCgenKAT_sign*
 supercop-project/crypto_sign/
 pqov_nist_submission/
 __pycache__/
+# CMake & testing
+/build*
+/tmp*
+build/
+test_uov/

@@ -1,0 +1,7 @@
+{
+  "0": {
+    "instr": "  call fastcc void @keccak_squeezeblocks(ptr noundef %out, i32 noundef %nblocks, ptr noundef %state, i32 noundef 136) #5, !dbg !161",
+    "type": "CallInst",
+    "callee": "keccak_squeezeblocks"
+  }
+}
