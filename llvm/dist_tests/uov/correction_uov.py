@@ -4,7 +4,7 @@ correction_uov.py (paired sweep over secret s, multiple public backgrounds p)
 
 Correction-fault query:
 
-    y1 = f_correct(s, p),  y2 = f_faulty(s, p),  Delta(s) = y1 xor y2
+    y1 = f_correct(s, p),  y2 = f_faulty(s, p),  Delta(s) = y1 (- | xor) y2
 
     exists s1, s2, alpha1, alpha2  such that  for all r, p:
         Delta(s1) = alpha1  and  Delta(s2) = alpha2  and
@@ -22,13 +22,19 @@ alpha = 0 is excluded (y1 == y2: position unaffected by the fault -- the
 ineffective test's territory, not a correction). See
 dist_tests/common/correction.py.
 
+UOV: alpha is the difference in each element's own group, as decoded by
+output_repr.py -- (y1 - y2) mod q for F_q elements (unpacked, 7-bit packed,
+uint64 accumulators), y1 xor y2 for plain bytes / int32. (MAYO's GF(16) is
+characteristic 2, where field addition is xor.) Positions are element
+indices of the decoded output.
+
 Pass at least 2 --dist-dir values; with one, "for all p" is vacuous.
 
 Usage:
     python3 correction_uov.py \
-        --dist-dir test_uov/mat_add/dist_paired_p0 \
-                   test_uov/mat_add/dist_paired_p1 \
-        --out-buf s --active-len 78 --out-word-size 1
+        --dist-dir test_uov/Fq_sub/binOpFault/Fq_sub_line0_zero/dist_paired \
+                   test_uov/Fq_sub/binOpFault/Fq_sub_line0_zero/dist_paired_seed1 \
+        --out-buf ret --active-len 1 --out-repr fq:*
 """
 
 import argparse
@@ -36,23 +42,14 @@ import glob
 import json
 import os
 import re
-import struct
-
 import sys
 
 import numpy as np
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from dist_tests.uov.output_repr import decode, difference  # noqa: E402
 from dist_tests.common.correction import analyse  # noqa: E402
 
-
-def decode_words(values, word_size):
-    if word_size == 1:
-        return list(values)
-    if word_size == 4:
-        n = len(values) // 4
-        return list(struct.unpack(f"<{n}i", bytes(values)))
-    raise ValueError(f"unsupported word size {word_size}")
 
 
 def get_buffer(record, buf_name):
@@ -75,11 +72,11 @@ def get_buffer(record, buf_name):
 _FNAME_RE = re.compile(r"correct_sv(\d+)\.json")
 
 
-def load_sweep(dist_dir, out_buf, active_len, out_word_size):
+def load_sweep(dist_dir, out_buf, active_len, out_repr):
     """
-    Returns delta[sv] = numpy int64 array of length min(active_len,
-    len(out_buf)) -- the raw Delta(s) values, NOT booleans, unlike
-    ineffective_paired_test.py's d[sv].
+    Returns delta[sv] = numpy int64 array of length <= active_len -- the
+    per-element alpha with y1 = y2 + alpha (output_repr.difference), NOT
+    booleans, unlike ineffective_uov.py's d[sv].
     """
     delta = {}
     for cpath in sorted(glob.glob(f"{dist_dir}/correct_sv*.json")):
@@ -95,12 +92,11 @@ def load_sweep(dist_dir, out_buf, active_len, out_word_size):
         with open(fpath) as f:
             fdata = json.load(f)
 
-        co = np.asarray(decode_words(get_buffer(c, out_buf), out_word_size), dtype=np.int64)
-        fo = np.asarray(decode_words(get_buffer(fdata, out_buf), out_word_size), dtype=np.int64)
-        co = co[:active_len]
-        fo = fo[:active_len]
-
-        delta[sv] = np.bitwise_xor(co, fo)
+        co, kinds = decode(out_repr, get_buffer(c, out_buf))
+        fo, _ = decode(out_repr, get_buffer(fdata, out_buf))
+        n = min(len(co), len(fo), active_len)
+        delta[sv] = np.array([difference(kinds[i], co[i], fo[i])
+                              for i in range(n)], dtype=np.int64)
 
     return delta
 
@@ -111,7 +107,9 @@ def main():
                     help="one sweep directory per background (public seed p, eph draw r)")
     ap.add_argument("--out-buf", required=True)
     ap.add_argument("--active-len", type=int, required=True)
-    ap.add_argument("--out-word-size", type=int, default=1, choices=[1, 4])
+    ap.add_argument("--out-repr", default="fq:*",
+                    help="output representation (output_repr.py; "
+                         "default: output_repr.py <func> <out_buf>)")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
@@ -120,7 +118,8 @@ def main():
               "'for all p' is vacuous, every s trivially qualifies.")
 
     # sweeps[i][sv] = Delta array for public background i
-    sweeps = [load_sweep(d, args.out_buf, args.active_len, args.out_word_size)
+    print(f"[i] output '{args.out_buf}' representation: {args.out_repr}")
+    sweeps = [load_sweep(d, args.out_buf, args.active_len, args.out_repr)
               for d in args.dist_dir]
     secret_values = sorted(set.intersection(*(set(w) for w in sweeps)))
     if not secret_values:

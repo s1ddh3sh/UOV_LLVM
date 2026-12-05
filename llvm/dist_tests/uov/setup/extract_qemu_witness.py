@@ -4,14 +4,26 @@ extract_qemu_witness.py — derive a layout-only qemu_witness.json for a
 function-under-test directly from its generated main()-driver .ll file
 and its uov.json entry (no per-function testcase file: inputs default to
 zero, uov.json says which parameters are outputs).
+
+UOV additions over the MAYO version:
+  - an output that is also the function's secret-buf / eph_secret (an
+    in-place function such as rejsamp_and_q(dst) or mix_columns(q)) is
+    marked "also_input", so the runner fills and sweeps it before the call
+    (recorded as "<name>_pre") instead of leaving it zero;
+  - structural inputs get the "distribution" and fixed scalars the
+    "init_value" of setup/distributions_unicorn.py.
 """
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from distributions_unicorn import DISTRIBUTIONS, FIXED_SCALAR_INIT  # noqa: E402
 
 
 # Standard primitive size map in bytes
@@ -41,7 +53,10 @@ OVERSIZE_RATIO = 5
 # `%siglen = alloca i32, ...` for a `size_t *siglen` out-param) -- is
 # parsed separately below, since a single regex can't handle both an
 # arbitrary nesting depth and the "no brackets at all" scalar case.
-ALLOCA_START_RE = re.compile(r'%(?P<name>\w+)\s*=\s*alloca\s+')
+# LLVM local names may contain '.', '$', '-' (e.g. %crypto_sign_keypair.P3,
+# a driver buffer named after the caller's variable).
+LLVM_NAME = r'[-\w.$]+'
+ALLOCA_START_RE = re.compile(r'%(?P<name>' + LLVM_NAME + r')\s*=\s*alloca\s+')
 
 
 def _find_matching_bracket(text: str, open_idx: int) -> int:
@@ -182,7 +197,7 @@ def find_fut_call(main_body: str, fn_name: str) -> List[Tuple[str, str]]:
             continue
 
         # Updated regex to match optional parameter attributes like `nonnull`, `nocapture`
-        pm = re.search(r'ptr\s+(?:[\w\s]+\s+)?%(?P<ptr>\w+)', raw)
+        pm = re.search(r'ptr\s+(?:[\w\s]+\s+)?%(?P<ptr>' + LLVM_NAME + r')', raw)
         if pm:
             args.append(("ptr", pm.group("ptr")))
             continue
@@ -191,7 +206,7 @@ def find_fut_call(main_body: str, fn_name: str) -> List[Tuple[str, str]]:
         if im:
             args.append(("imm", im.group("imm")))
             continue
-        rm = re.search(r'i(?P<bits>\d+)\s+%(?P<reg>\w+)', raw)
+        rm = re.search(r'i(?P<bits>\d+)\s+%(?P<reg>' + LLVM_NAME + r')', raw)
         if rm:
             args.append(("reg", rm.group("reg")))
             continue
@@ -296,7 +311,7 @@ def warn_if_placeholder_buffer(key, var_name, length, key_to_arg, allocas, outpu
         )
 
 
-# uov.json lives at the MAYO-C repo root; this file is
+# uov.json lives at the UOV repo root; this file is
 # <root>/llvm/dist_tests/uov/setup/extract_qemu_witness.py.
 DEFAULT_CONFIG = Path(__file__).resolve().parents[4] / "uov.json"
 
@@ -447,6 +462,21 @@ def derive_layout(ll_text: str, fn_name: str, entry: Dict[str, object]) -> Dict[
                     f"(params: {[n for _, n in params]})."
                 )
             layout[resolved]["role"] = "output"
+
+    # In-place secrets: the secret-buf / eph_secret is also an output.
+    secrets = [entry.get("secret-buf") or ""] + \
+        (entry.get("eph_secret") or "").split(",")
+    for name in filter(None, secrets):
+        key = resolve_name(layout, name)
+        if layout.get(key, {}).get("role") == "output" and key in ptr_keys:
+            layout[key]["also_input"] = True
+
+    for (fn, key), dist in DISTRIBUTIONS.items():
+        if fn == fn_name and key in layout:
+            layout[key]["distribution"] = dist
+    for (fn, key), value in FIXED_SCALAR_INIT.items():
+        if fn == fn_name and layout.get(key, {}).get("type") == "scalar":
+            layout[key]["init_value"] = value
 
     return layout
 

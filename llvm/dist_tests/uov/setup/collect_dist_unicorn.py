@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""collect_dist_unicorn.py (mayo) — drop-in replacement for
-collect_dist.py that runs every trial IN-PROCESS via the Unicorn
-Cortex-M4 emulator (dist_tests/common/unicorn_runner.py) instead of
-spawning a fresh qemu-system-arm + gdb-multiarch subprocess pair per
-trial. MAYO's driver has no distribution table (plain uniform-byte fill
-everywhere, plain single-byte override) -- see
-dist_tests/uov/setup/distributions_unicorn.py.
+"""collect_dist_unicorn.py (uov) -- the paired secret sweep for one
+correct/faulty ELF pair, every trial IN-PROCESS via the Unicorn Cortex-M4
+emulator (dist_tests/common/unicorn_runner.py). The secret byte is swept
+over the function's domain (127 for F_q code, 256 for byte code -- see
+dist_tests/uov/setup/distributions_unicorn.py); every other input is a
+uniform fill from the public seed, except the structural inputs that the
+witness gives a "distribution". Override is a plain single byte.
 
 Output filenames/schema (correct_sv###.json / faulty_sv###.json)
-identical to collect_dist.py's, so ineffective_uov.py /
-correction_uov.py work unchanged against --dist-dir pointed here.
+as in the MAYO version, read by ineffective_uov.py / correction_uov.py
+/ direct_leak.py.
 """
 
 import argparse
@@ -19,11 +19,17 @@ import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
 
-from dist_tests.common.unicorn_runner import run_trial, TrialError
+from dist_tests.common.unicorn_runner import run_trial, TrialError, TrialTimeout
 from dist_tests.uov.setup.distributions_unicorn import (
     sample_for_distribution,
-    UOV_FIELD_MOD,
+    field_mod_for,
 )
+
+
+class RunTimeout(Exception):
+    """A trial exceeded the emulation wall-clock cap (likely an endless
+    loop in a faulty ELF). Deliberately NOT a RunFailed: callers must not
+    "skip this sv and continue" -- every other sv would hang too."""
 
 
 class RunFailed(Exception):
@@ -55,6 +61,11 @@ def run_one(elf_path, witness_path, active_lengths_path, func, field_mod,
             # so every public seed is run with every ephemeral draw.
             eph_seed=f"eph:{eph_index}",
         )
+    except TrialTimeout as e:
+        raise RunTimeout(
+            f"subprocess.TimeoutExpired: {variant} run for "
+            f"{secret_buf}[{secret_pos}]={secret_val} (seed={seed}): {e}"
+        ) from e
     except (TrialError, Exception) as e:
         raise RunFailed(
             f"{variant} run for {secret_buf}[{secret_pos}]={secret_val} "
@@ -88,7 +99,7 @@ def run_sweep(args):
                         args.field_mod, args.seed, variant, out_path, args.machine,
                         args.fixed_scalars, args.secret_buf, args.secret_pos, sval,
                         args.eph_secret, args.eph_index)
-            except RunFailed as e:
+            except (RunFailed, RunTimeout) as e:
                 print(f"[!] FAILED: {variant} sval={sval}\n{e}", flush=True)
                 failures.append((variant, sval, str(e)))
 
@@ -108,10 +119,10 @@ def main():
     ap.add_argument("--faulty-elf", required=True)
     ap.add_argument("--func", required=True)
     ap.add_argument(
-        "--field-mod", type=int, default=UOV_FIELD_MOD,
-        help="number of values to sweep --secret-pos through. Default: "
-             "%(default)s (GF(16) -- MAYO has no distribution table, so "
-             "this is a fixed constant, not auto-derived).",
+        "--field-mod", type=int, default=None,
+        help="number of values to sweep --secret-pos through (and the "
+             "range of the uniform fill). Default: the function's domain, "
+             "distributions_unicorn.field_mod_for(--func).",
     )
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--machine", default="mps2-an386",
@@ -127,6 +138,8 @@ def main():
     ap.add_argument("--secret-pos", type=int, required=True)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
+    if args.field_mod is None:
+        args.field_mod = field_mod_for(args.func)
 
     run_sweep(args)
 

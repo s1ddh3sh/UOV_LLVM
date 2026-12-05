@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# run_vinegar_dist_mayo.sh — run vinegar_dist_mayo.py's secret-dependence
-# distribution test for a MAYO function, once per faulty gated ELF found under
-# build/test_mayo/<func_name>, against that function's correct gated ELF.
+# run_vinegar_dist_uov.sh — run vinegar_dist_uov.py's secret-dependence
+# distribution test for a UOV function, once per faulty gated ELF found under
+# build/test_uov/<func_name>, against that function's correct gated ELF.
 #
 # The observation point is ALWAYS the signing entry
-# pqmayo_MAYO_1_ref_mayo_sign_signature (whose vinegar is captured), regardless
+# ov_sign_core (whose vinegar is captured), regardless
 # of <func_name>: the faulty ELF's injected fault may live anywhere in the call
 # tree (sign itself, shake256, compute_M_and_VPV, ...), but the target we read
 # -- the vinegar V -- is the same. <func_name> only selects which
-# full_mayo_gated/ ELF pair to test.
+# full_uov_gated/ ELF pair to test.
 #
 # With NO <func_name>, every function's faulty ELFs are tested in one shared
 # pool of up to N parallel probes (-j / --jobs, default: nproc). Each probe is
@@ -17,46 +17,46 @@
 # Functions whose gated ELFs are missing are reported and skipped; the override
 # flags apply uniformly to all of them.
 #
-# ELF layout assumed (default --elf-dir is build/test_mayo/<func_name>):
-#   <elf-dir>/full_mayo_gated/gated_<func_name>.elf  -- the correct build
-#   <elf-dir>/**/full_mayo_gated/*.elf               -- every other gated .elf
+# ELF layout assumed (default --elf-dir is build/test_uov/<func_name>):
+#   <elf-dir>/full_uov_gated/gated_<func_name>.elf  -- the correct build
+#   <elf-dir>/**/full_uov_gated/*.elf               -- every other gated .elf
 #                                  (searched recursively) is a faulty variant,
 #                                  tested one at a time against the correct build.
 #
-# The gated .ll are expected to ALREADY EXIST under test_mayo/<func_name>/
+# The gated .ll are expected to ALREADY EXIST under test_uov/<func_name>/
 # (produced by the fault-injection pipeline). This driver only ensures the
 # ELFs are compiled from them: if the correct gated ELF is missing under the
-# default --elf-dir, it runs mayo_build.sh on the source tree. Pass --no-build
+# default --elf-dir, it runs uov_build.sh on the source tree. Pass --no-build
 # to disable, or --elf-dir to point at a prebuilt tree (single-func only).
 #
 # For each faulty ELF, the test's stdout/report are stored in the equivalent
-# subdirectory under test_mayo/<func_name>/, e.g.:
-#   build/test_mayo/<func>/loopOrFuncSkip/full_mayo_gated/gated_<func>_fnSkip_compute_A_line45.elf
-#     -> test_mayo/<func>/loopOrFuncSkip/full_mayo_gated/gated_<func>_fnSkip_compute_A_line45/vinegar_dist_result.txt
+# subdirectory under test_uov/<func_name>/, e.g.:
+#   build/test_uov/<func>/loopOrFuncSkip/full_uov_gated/gated_<func>_fnSkip_compute_A_line45.elf
+#     -> test_uov/<func>/loopOrFuncSkip/full_uov_gated/gated_<func>_fnSkip_compute_A_line45/vinegar_dist_result.txt
 #        .../vinegar_dist_report.json
 #
 # Usage:
-#   ./run_vinegar_dist_mayo.sh [<func_name>] [--elf-dir DIR] [--n-seeds N] [--seed N] [--no-build] [-j N] [--timeout S]
+#   ./run_vinegar_dist_uov.sh [<func_name>] [--elf-dir DIR] [--n-seeds N] [--seed N] [--no-build] [-j N] [--timeout S]
 #
 # Examples:
-#   ./run_vinegar_dist_mayo.sh pqmayo_MAYO_1_ref_mayo_sign_signature
-#   ./run_vinegar_dist_mayo.sh                      # every function in mayo.json
-#   ./run_vinegar_dist_mayo.sh --n-seeds 64 -j 12   # all, parallel, with override
+#   ./run_vinegar_dist_uov.sh ov_sign_core
+#   ./run_vinegar_dist_uov.sh                      # every function in uov.json
+#   ./run_vinegar_dist_uov.sh --n-seeds 64 -j 12   # all, parallel, with override
 
 set -uo pipefail
 
-PROBE_FUNC="pqmayo_MAYO_1_ref_mayo_sign_signature"
-GATED_DIR="full_mayo_gated"
+PROBE_FUNC="ov_sign_core"
+GATED_DIR="full_uov_gated"
 
 # Anchor every path to this script's location so the driver works from any cwd.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-PROBE_PY="${SCRIPT_DIR}/vinegar_dist_mayo.py"
-MAYO_BUILD="${SCRIPT_DIR}/mayo_build.sh"
-CONFIG_JSON="mayo.json"
+PROBE_PY="${SCRIPT_DIR}/vinegar_dist_uov.py"
+UOV_BUILD="${SCRIPT_DIR}/uov_build.sh"
+CONFIG_JSON="uov.json"
 
 # func_name is optional: a leading non-"--" argument is the function; otherwise
-# every mayo.json key is run.
+# every uov.json key is run.
 FUNC_NAME=""
 if [[ $# -gt 0 && "$1" != --* ]]; then
     FUNC_NAME="$1"; shift
@@ -88,8 +88,8 @@ if ! [[ "$TIMEOUT" =~ ^[0-9]+$ ]]; then
     echo "[!] --timeout must be a non-negative integer (seconds; 0 disables), got: ${TIMEOUT}" >&2; exit 1
 fi
 
-# All relative paths are repo-root relative (matching mayo_build.sh's own
-# build/test_mayo/... convention), so run from the repo root.
+# All relative paths are repo-root relative (matching uov_build.sh's own
+# build/test_uov/... convention), so run from the repo root.
 cd "$REPO_ROOT"
 [[ -f "$PROBE_PY" ]] || { echo "[!] required script not found: $PROBE_PY" >&2; exit 1; }
 
@@ -118,13 +118,13 @@ fi
 # ---------------------------------------------------------------------------
 plan_one_func() {
     local func_name="$1"
-    local src_dir="test_mayo/${func_name}"
-    local out_dir="test_mayo/${func_name}"
+    local src_dir="test_uov/${func_name}"
+    local out_dir="test_uov/${func_name}"
     local elf_dir elf_dir_default=1
     if [[ -n "$ELF_DIR_OVERRIDE" ]]; then
         elf_dir="$ELF_DIR_OVERRIDE"; elf_dir_default=0
     else
-        elf_dir="build/test_mayo/${func_name}"
+        elf_dir="build/test_uov/${func_name}"
     fi
 
     local correct_elf="${elf_dir}/${GATED_DIR}/gated_${func_name}.elf"
@@ -136,7 +136,7 @@ plan_one_func() {
             echo "[!] ${func_name}: no gated ELFs under ${elf_dir} and no gated source IR under ${src_dir}/${GATED_DIR}/ -- skipping" >&2
             return 1
         fi
-        [[ -x "$MAYO_BUILD" ]] || { echo "[!] mayo_build.sh not found/executable: $MAYO_BUILD" >&2; return 1; }
+        [[ -x "$UOV_BUILD" ]] || { echo "[!] uov_build.sh not found/executable: $UOV_BUILD" >&2; return 1; }
         echo "[i] ${func_name}: gated ELFs not found; building ONLY the ${GATED_DIR}/ IR under ${src_dir} (not the per-function .ll) ..."
         local _gdir _built=0
         while IFS= read -r _gdir; do
@@ -146,7 +146,7 @@ plan_one_func() {
             # no "${GATED_DIR}.ll", so it returns non-zero AFTER the ELFs are
             # produced. The vinegar test needs no witness, so a non-zero exit is
             # not fatal -- the real check is whether the correct ELF exists below.
-            "$MAYO_BUILD" "$_gdir" || echo "[i]   ${_gdir}: build script non-zero (likely witness extraction only) -- continuing" >&2
+            "$UOV_BUILD" "$_gdir" || echo "[i]   ${_gdir}: build script non-zero (likely witness extraction only) -- continuing" >&2
             _built=$((_built + 1))
         done < <(find "$src_dir" -type d -name "${GATED_DIR}" | sort)
         [[ "$_built" -gt 0 ]] || { echo "[!] ${func_name}: no ${GATED_DIR}/ dirs found under ${src_dir} -- skipping" >&2; return 1; }
@@ -217,18 +217,18 @@ run_one_job() {
 }
 
 # ---------------------------------------------------------------------------
-# Single function, or every function directory under test_mayo/ (round3 has no
-# mayo.json, so the function list is the set of test_mayo/<func>/ directories).
+# Single function, or every function directory under test_uov/ (round3 has no
+# uov.json, so the function list is the set of test_uov/<func>/ directories).
 # ---------------------------------------------------------------------------
 if [[ -n "$FUNC_NAME" ]]; then
     FUNCS=("$FUNC_NAME")
 else
-    [[ -d test_mayo ]] || { echo "[!] test_mayo/ not found (run from llvm/)" >&2; exit 1; }
+    [[ -d test_uov ]] || { echo "[!] test_uov/ not found (run from llvm/)" >&2; exit 1; }
     FUNCS=()
     while IFS= read -r d; do
         FUNCS+=("$(basename "$d")")
-    done < <(find test_mayo -mindepth 1 -maxdepth 1 -type d | sort)
-    echo "[i] no func_name given: running all ${#FUNCS[@]} function(s) under test_mayo/"
+    done < <(find test_uov -mindepth 1 -maxdepth 1 -type d | sort)
+    echo "[i] no func_name given: running all ${#FUNCS[@]} function(s) under test_uov/"
 fi
 
 # Plan pass (serial): resolve the correct ELF and build what's missing for every
@@ -248,12 +248,12 @@ if [[ "$TOTAL_JOBS" -eq 0 ]]; then
 fi
 
 echo ""
-echo "########## vinegar_dist_mayo: ${TOTAL_JOBS} probe(s) across $(( ${#FUNCS[@]} - ${#SKIPPED[@]} )) function(s), up to ${JOBS} in parallel ##########"
+echo "########## vinegar_dist_uov: ${TOTAL_JOBS} probe(s) across $(( ${#FUNCS[@]} - ${#SKIPPED[@]} )) function(s), up to ${JOBS} in parallel ##########"
 if [[ ${#TIMEOUT_CMD[@]} -gt 0 ]]; then
     echo "[i] per-probe timeout: ${TIMEOUT}s (SIGKILL +10s); pass --timeout 0 to disable"
 fi
 
-RC_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mayo_vinegar_rc.XXXXXX")"
+RC_DIR="$(mktemp -d "${TMPDIR:-/tmp}/uov_vinegar_rc.XXXXXX")"
 trap 'rm -rf "$RC_DIR"' EXIT
 
 # Bounded job pool: launch up to JOBS probes at once, throttling with `wait -n`.
@@ -295,7 +295,7 @@ done
 
 echo ""
 echo "=========================================================================="
-echo "=== vinegar_dist_mayo: per-function summary ==="
+echo "=== vinegar_dist_uov: per-function summary ==="
 for func in "${FUNCS[@]}"; do
     [[ -n "${FUNC_NJOBS["$func"]:-}" ]] || continue
     line="[i] ${func}: ${FN_DETECTED["$func"]:-0}/${FUNC_NJOBS["$func"]} ELF(s) flagged a secret-dependence collapse"
@@ -305,9 +305,9 @@ done
 
 echo ""
 echo "=========================================================================="
-echo "=== vinegar_dist_mayo: ${#FUNCS[@]} function(s), ${#SKIPPED[@]} skipped, ${TOTAL_JOBS} probe(s) ==="
+echo "=== vinegar_dist_uov: ${#FUNCS[@]} function(s), ${#SKIPPED[@]} skipped, ${TOTAL_JOBS} probe(s) ==="
 echo "[i] total ELF(s) flagged a secret-dependence collapse: ${TOTAL_DETECTED}"
-echo "[i] per-faulty-ELF results under: test_mayo/<func>/<faulty_elf_relpath>/vinegar_dist_result.txt"
+echo "[i] per-faulty-ELF results under: test_uov/<func>/<faulty_elf_relpath>/vinegar_dist_result.txt"
 for f in "${SKIPPED[@]}"; do
     echo "[!] skipped: $f" >&2
 done

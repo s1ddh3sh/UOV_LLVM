@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # collect_dist_unicorn.sh — Unicorn-backed variant of collect_dist.sh:
-# runs the single-background paired secret sweep (32 runs for GF(16): 16
-# values x 2 variants) for use with ineffective_paired_test.py's raw
+# runs the single-background paired secret sweep (2 x field-mod runs: e.g.
+# 127 values x 2 variants for F_q code) for use with ineffective_uov.py's raw
 # (s1,s2) pair comparison, entirely IN-PROCESS via collect_dist_unicorn.py
 # (dist_tests/common/unicorn_runner.py) -- no qemu-system-arm/gdb-multiarch
 # subprocess is ever spawned, so the qemu/gdb hang-cleanup machinery in
@@ -26,9 +26,8 @@
 # --eph-index J: ephemeral draw r_j for the --eph-secret buffers (default 0),
 # independent of --seed.
 #
-# --secret-pos defaults to 0. --field-mod defaults to 16 (GF(16),
-# MAYO_FIELD_MOD -- a fixed constant, not auto-derived, see
-# dist_tests/uov/setup/distributions_unicorn.py).
+# --secret-pos defaults to 0. --field-mod defaults to the function's domain
+# (127 / 256 / 128, see dist_tests/uov/setup/distributions_unicorn.py).
 
 set -uo pipefail
 # NOTE: deliberately NOT using `set -e` at the top level -- the
@@ -53,10 +52,7 @@ SEED=0
 TIMEOUT_SECS=120   # per-collection wall-clock cap; adjust if legitimate
                     # sweeps for large functions routinely exceed this
 DIST_DIR_NAME=dist_paired
-FIELD_MOD=256       # GF(16) -- fixed constant (MAYO_FIELD_MOD), matches
-                    # dist_tests/uov/collect_dist.sh's own hardcoded
-                    # FIELD_MOD=16; overridable via --field-mod for
-                    # advanced use.
+FIELD_MOD=""       # empty: collect_dist_unicorn.py uses field_mod_for(func)
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -116,7 +112,7 @@ timeout --signal=TERM --kill-after=10 "$TIMEOUT_SECS" \
     python3 "${SETUP_DIR}/collect_dist_unicorn.py" \
         --witness "$WITNESS" --active-lengths "$ACTIVE_LENGTHS" \
         --correct-elf "$CORRECT_ELF" --faulty-elf "$FAULTY_ELF" \
-        --func "$FUNC_NAME" --field-mod "$FIELD_MOD" \
+        --func "$FUNC_NAME" ${FIELD_MOD:+--field-mod "$FIELD_MOD"} \
         --secret-buf "$SECRET_BUF" --secret-pos "$SECRET_POS" --seed "$SEED" \
         --outdir "$DIST_PAIRED_DIR" --machine "$MACHINE" \
         --fixed-scalars "$FIXED_SCALARS" \
@@ -133,7 +129,9 @@ elif [[ "$STATUS" -ne 0 ]]; then
 fi
 
 echo "=== done: ${FUNC_NAME} / $(basename "$FAULTY_ELF") ==="
-echo "[i] next: python3 dist_tests/uov/ineffective_paired_test.py \\"
-echo "         --dist-dir ${DIST_PAIRED_DIR} --out-buf <OUT_BUF> --active-len <ACTIVE_LEN>"
+echo "[i] full sweep in ${DIST_PAIRED_DIR}; analyse offline with"
+echo "    dist_tests/uov/{ineffective,correction}_uov.py --dist-dir ... --out-buf <OUT_BUF>"
+echo "    --active-len <N> --out-repr \"\$(dist_tests/uov/output_repr.py ${FUNC_NAME} <OUT_BUF>)\""
+echo "    or replay it with early_stop_sweep_unicorn.py (same directory layout)"
 
 exit 0

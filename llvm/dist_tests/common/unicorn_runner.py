@@ -121,14 +121,17 @@ def run_trial(
     probe mode returns a flat {"<name>": [bytes]} outputs dict, matching
     driver_dist.py's run_probe() exactly (no "inputs" wrapper) -- this is
     what calibrate.py's calibrate_buffer() compares with `result !=
-    reference`. probe mode always uses a plain uniform byte fill in
-    [0, field_mod) for every buffer (see _random_fill above), never
-    sample_fn/the algorithm's distribution table.
+    reference`. probe mode uses a plain uniform byte fill in
+    [0, field_mod) (see _random_fill above), except that a non-probed
+    buffer whose spec has a "distribution" is filled with sample_fn when
+    one is passed (UOV's solver index arrays; witnesses without
+    "distribution" keys, e.g. MAYO's, are unaffected).
 
     layout: the parsed qemu_witness.json["layout"] dict (name -> spec).
     sample_fn(dist_name, length, rng, field_mod) -> list[int 0-255]:
         algorithm-specific distribution sampler (ported verbatim from
-        that algorithm's driver_dist.py). Unused in probe mode.
+        that algorithm's driver_dist.py). In probe mode only used for
+        non-probed buffers that carry a "distribution" (may be None).
     also_override_hook(name, spec, vals, override_pos, override_val) ->
         list[int] | None: optional algorithm-specific override-encoding
         hook (e.g. Dilithium's whole-coefficient override, Kyber's
@@ -279,6 +282,11 @@ def run_trial(
             if mode == "probe":
                 if name == probe_buf:
                     vals = _random_fill(rng, field_mod, probe_len)
+                elif spec.get("distribution") and sample_fn is not None:
+                    # structural co-buffer (e.g. a row permutation used as
+                    # an index): a uniform fill would index out of memory
+                    vals = sample_fn(spec["distribution"], spec["length"],
+                                     co_rng, field_mod)
                 else:
                     vals = _random_fill(co_rng, field_mod, spec["length"])
             else:

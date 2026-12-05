@@ -1,52 +1,66 @@
 #!/usr/bin/env python3
-"""vinegar_dist_mayo.py — secret-dependence *distribution* test on the MAYO
+"""vinegar_dist_uov.py — secret-dependence *distribution* test on the UOV
 signing vinegar, run in-process via Unicorn (dist_tests/common/machine.py)
-against a pair of gated whole-program MAYO ELFs (a correct build and a faulty
-build). Adapted from vinegar_dist_snova.py for MAYO's one-shot SHAKE API and
-its sign ABI.
+against a pair of gated whole-program UOV ELFs (a correct build and a faulty
+build). Same statistic as vinegar_dist_mayo.py / vinegar_dist_qruov.py; the one
+difference is WHAT keys the vinegar and the field it lives in.
 
-In honest MAYO signing (Alg. 8, mayo_sign_signature) the vinegar block V is
+Why the swept variable is sk_seed (the SECRET), not an ephemeral nonce
+----------------------------------------------------------------------
+UOV signing is DETERMINISTIC in the secret seed. In ov_sign_core (src/ov.c):
 
-    V = SHAKE256( digest || R || csk_seed || ... )       (len 430 for MAYO_1)
+    randombytes(salt, _SALT_BYTE);                 // per-signature salt
+    hash_init/update(h, message, salt);            // H(M || salt ...
+    hash_update(h, sk->sk_seed, LEN_SKSEED);       // ... || sk_seed ...
+    for ctr = 0, 1, ...:
+        vinegar = hash_final_digest(_V_BYTE,
+                      H(M || salt || sk_seed || ctr));
 
-so it is keyed by the 24-byte compact private seed `csk`. Any fault that stops
-the private seed from entering this SHAKE leaves V attacker-recomputable from
-public data, and V stops depending on the secret.
+so the vinegar V = H(M || salt || sk_seed || ctr) is keyed by the 32-byte
+long-term secret seed sk->sk_seed (the MAYO/SNOVA model, NOT QR-UOV's ephemeral
+seed_y). Any fault that stops sk_seed from entering this hash leaves V
+attacker-recomputable from public data (M, salt), and V stops depending on the
+secret -- the oil space then leaks exactly as a known vinegar would.
 
-Both an honest V and a secret-free V are UNIFORM over GF(16), so a frequency /
-chi-square test on the value histogram cannot tell them apart. What changes is
-the *conditional* distribution V | csk:
+The per-signature `salt` would mask the sk_seed dependence, so the session
+snapshots at the sign entry BEFORE `salt = randombytes(...)` runs: every trial
+restores that snapshot, so the DRBG reproduces the SAME salt and only sk_seed
+varies between trials.
 
-    correct : as csk varies, V varies   -> each nibble position carries
-              ~log2(16)=4 bits of entropy w.r.t. the secret sweep
-    faulty  : as csk varies, V is frozen -> ~0 bits of entropy
+Both an honest V and a secret-free V are UNIFORM over GF(256), so a frequency
+test on the value histogram cannot tell them apart. What changes is the
+*conditional* distribution V | sk_seed:
 
-So this test sweeps N random private seeds (everything else held fixed via a
-snapshot taken at the sign entry, so randombytes/salt are reproduced
-identically each trial), captures the vinegar block per seed in both builds,
-and compares the per-position secret-sweep entropy:
-
-    live-in-correct   : H_correct[p] high (secret reaches this position)
-    collapsed (leaked): H_correct[p] high AND H_faulty[p] near 0
+    correct : as sk_seed varies, V varies   -> each vinegar byte carries high
+              entropy w.r.t. the secret sweep
+    faulty  : as sk_seed varies, V is frozen -> ~0 bits of entropy
 
     leak_fraction = #collapsed / #live-in-correct
       == 1  -> FULL collapse  (vinegar wholly secret-independent)
       0<..<1-> PARTIAL collapse
       == 0  -> no collapse
 
+The vinegar
+-----------
+V is _V_BYTE = 74 vinegar variables of GF(256), stored one field element per
+byte (OV_Ip: n=119, m=45, v=n-m=74). Entropy is measured PER BYTE over an
+alphabet of 256 (vs GF(16) nibbles in MAYO/SNOVA, GF(127) bytes in QR-UOV).
+
 How the vinegar is captured
 ---------------------------
-MAYO uses the one-shot shake256(out, outlen, in, inlen). The vinegar expand is
-identified robustly as the shake256 call whose output length is VINEGAR_LEN
-(430 for MAYO_1); the other shake256 calls in sign produce the 32-byte digest,
-the 24-byte salt and the 39-byte t-encoding, so 430 is unique. The private
-seed is patched at csk[0:24] at the sign-entry snapshot before each run.
+ov_sign_core(signature, sk, message, mlen) has sk as its 2nd argument (r1); we
+record that pointer at the sign entry, snapshot, and overwrite sk->sk_seed (the
+first LEN_SKSEED=32 bytes of the sk_t struct) per swept seed. The vinegar is
+read at hash_final_digest(out, outlen, ctx) -- identified robustly as the call
+whose outlen == _V_BYTE (74), unique among sign's digests (the H(M||salt)
+digest y is _PUB_M_BYTE = 45 bytes). Its gated <...>__faulted clone is hooked
+too when present (the occurrence-gated build may dispatch the call to it).
 
 Usage
 -----
-    python3 dist_tests/mayo/vinegar_dist_mayo.py \\
-      --correct-elf build/tests_mayo/pqmayo_MAYO_1_ref_mayo_sign_signature/full_mayo_gated/gated_pqmayo_MAYO_1_ref_mayo_sign_signature.elf \\
-      --faulty-elf  build/tests_mayo/.../full_mayo_gated/gated_..._<fault>.elf \\
+    python3 dist_tests/uov/vinegar_dist_uov.py \\
+      --correct-elf build/test_uov/pqov_uov_Ip_ref_ov_sign/full_uov_gated/gated_pqov_uov_Ip_ref_ov_sign.elf \\
+      --faulty-elf  build/test_uov/.../full_uov_gated/gated_..._<fault>.elf \\
       --n-seeds 64
 """
 
@@ -62,31 +76,33 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 from dist_tests.common.machine import Machine, EmulationError  # noqa: E402
 
-DEFAULT_ENTRY = "pqmayo_MAYO_1_ref_mayo_sign_signature"
-SHAKE = "shake256"
-VINEGAR_LEN = 440    # MAYO_1 round3: k*v_bytes+r_bytes = 10*40+40
-PRIV_OFF = 0         # csk IS the private seed (no public prefix)
-PRIV_LEN = 24        # MAYO_1 CSK_BYTES
-RUN_TIMEOUT_US = 60_000_000
+DEFAULT_ENTRY = "ov_sign_core"       # the signing core; sk is its 2nd arg (r1)
+HASH = "pqov_uov_Ip_ref_hash_final_digest"   # vinegar = hash_final_digest(..., _V_BYTE)
+SK_REG = "r1"                        # ov_sign_core's 2nd arg = const sk_t *sk
+SEED_OFF = 0                         # sk->sk_seed is the FIRST field of sk_t
+SEED_LEN = 32                        # LEN_SKSEED
+OUTLEN_REG = "r1"                    # hash_final_digest(out=r0, outlen=r1, ctx=r2)
+DEST_REG = "r0"                      # hash_final_digest's out buffer
+VINEGAR_LEN = 74                     # _V_BYTE for OV_Ip; uniquely identifies the
+                                     # vinegar digest (the y digest is 45 bytes)
+ALPHABET = 256                       # GF(256): per-byte entropy up to log2(256)=8
+RUN_TIMEOUT_US = 300_000_000         # the one-time boot runs the full keygen then
+                                     # reaches sign; needs a generous wall-clock cap
 
 # Entropy thresholds, as fractions of the max observable per-position entropy
-# Hmax = min(log2(16), log2(N)). A position is "live" above LIVE_FRAC*Hmax and
-# "frozen" below FROZEN_FRAC*Hmax; the wide gap makes the verdict robust to
-# finite-sample entropy bias.
+# Hmax = min(log2(ALPHABET), log2(N)). A byte position is "live" above
+# LIVE_FRAC*Hmax and "frozen" below FROZEN_FRAC*Hmax; the wide gap makes the
+# verdict robust to finite-sample entropy bias.
 LIVE_FRAC = 0.50
 FROZEN_FRAC = 0.15
 
 
 class VinegarSession:
-    """Boots one gated MAYO ELF to the sign entry, snapshots there, and then
-    captures the per-call vinegar block for an arbitrary private seed by
-    hooking shake256 and reading the vinegar call's output buffer.
-
-    MAYO's sign signature is
-        mayo_sign_signature(p, sig, siglen, m, mlen, csk)
-    so the 24-byte private seed `csk` is the 6th argument -- passed on the
-    stack (AAPCS: args 5,6 at [sp+0], [sp+4] at the function's first
-    instruction, before the prologue)."""
+    """Boots one gated UOV ELF to the ov_sign_core entry, snapshots there (before
+    the per-signature salt is drawn, so it is reproduced identically each trial),
+    and captures the per-call vinegar block for an arbitrary sk_seed by hooking
+    hash_final_digest (and its gated __faulted clone) and reading the output of
+    the call whose outlen is VINEGAR_LEN."""
 
     def __init__(self, elf_path, entry=DEFAULT_ENTRY, vinegar_len=VINEGAR_LEN):
         self.entry = entry
@@ -106,15 +122,22 @@ class VinegarSession:
                 continue
         if entry not in addrs:
             raise EmulationError(f"{elf_path}: no symbol named {entry!r}")
-        self.shake_addr = m.addr_of(SHAKE)
+        # hash_final_digest and its gated clone -- the occurrence-gated build may
+        # dispatch the vinegar digest to the __faulted clone, so hook both.
+        self.hash_addrs = []
+        for name in (HASH, f"{HASH}__faulted"):
+            try:
+                self.hash_addrs.append(m.addr_of(name))
+            except KeyError:
+                continue
+        if not self.hash_addrs:
+            raise EmulationError(f"{elf_path}: no symbol named {HASH!r}")
 
         hit = {}
 
         def sign_hook(machine, address, size):
-            if "csk" not in hit:
-                sp = machine.reg("sp")
-                # arg5 (mlen) at [sp], arg6 (csk) at [sp+4], before prologue.
-                hit["csk"] = int.from_bytes(machine.read(sp + 4, 4), "little")
+            if "sk" not in hit:
+                hit["sk"] = machine.reg(SK_REG)              # const sk_t *sk
                 hit["pc"] = address
                 hit["ret"] = machine.reg("lr") & ~1
                 machine.uc.emu_stop()
@@ -126,61 +149,54 @@ class VinegarSession:
         finally:
             for h in handles:
                 m.unhook(h)
-        if "csk" not in hit:
+        if "sk" not in hit:
             raise EmulationError(f"{elf_path}: {entry} never reached from main")
 
-        self.csk = hit["csk"]
+        self.sk_ptr = hit["sk"]
         self.sign_pc = hit["pc"]
         self.sign_ret = hit["ret"]
         self.snap = m.snapshot()
 
     def vinegar(self, seed_bytes):
-        """Return the vinegar block for a given PRIV_LEN-byte private seed.
+        """Return the vinegar block for a given SEED_LEN-byte sk_seed.
 
-        The vinegar instance is identified robustly as the shake256 call whose
-        output length is self.vinegar_len (430 for MAYO_1), unique among sign's
-        shake256 calls (digest 32, salt 24, t-enc 39). Earlier/other shake256
-        calls are ignored.
+        Overwrite sk->sk_seed at the snapshot, run the sign body, and read the
+        vinegar at the hash_final_digest call whose outlen == self.vinegar_len.
         """
         m = self.m
         m.restore(self.snap)
-        m.write(self.csk + PRIV_OFF, bytes(seed_bytes))
+        m.write(self.sk_ptr + SEED_OFF, bytes(seed_bytes))
         cap = {}
 
         def sh(machine, address, size):
-            # shake256(out=r0, outlen=r1, in=r2, inlen=r3)
-            if machine.reg("r1") == self.vinegar_len and "dest" not in cap:
-                cap["dest"] = machine.reg("r0")
-                cap["len"] = machine.reg("r1")
+            # hash_final_digest(out=r0, outlen=r1, ctx=r2) -- the vinegar digest
+            # is the one with outlen == VINEGAR_LEN (unique among sign's digests).
+            if machine.reg(OUTLEN_REG) == self.vinegar_len and "dest" not in cap:
+                cap["dest"] = machine.reg(DEST_REG)
+                cap["len"] = machine.reg(OUTLEN_REG)
                 cap["ret"] = machine.reg("lr") & ~1
                 cap["entry"] = address
                 machine.uc.emu_stop()
 
-        hs = m.hook_code(sh, begin=self.shake_addr, end=self.shake_addr, precise=False)
+        hs = [m.hook_code(sh, begin=a, end=a, precise=False)
+              for a in self.hash_addrs]
         try:
             m._emu_start(self.sign_pc | 1, self.sign_ret, timeout=RUN_TIMEOUT_US)
             if "dest" not in cap:
                 raise EmulationError(
-                    f"{self.elf_path}: vinegar shake256 (outlen={self.vinegar_len}) "
-                    f"not reached")
-            # Run the shake256 body to completion, then read its output buffer.
+                    f"{self.elf_path}: vinegar hash_final_digest "
+                    f"(outlen={self.vinegar_len}) not reached")
+            # Run the hash_final_digest body to completion, then read its output.
             m._emu_start(cap["entry"] | 1, cap["ret"], timeout=RUN_TIMEOUT_US)
             return bytes(m.read(cap["dest"], cap["len"]))
         finally:
-            m.unhook(hs)
+            for h in hs:
+                m.unhook(h)
 
 
 # --------------------------------------------------------------------------
-# distribution statistics
+# distribution statistics  (per BYTE, alphabet = GF(256))
 # --------------------------------------------------------------------------
-
-def _nibbles(data):
-    out = []
-    for b in data:
-        out.append(b & 0xF)
-        out.append((b >> 4) & 0xF)
-    return out
-
 
 def _entropy_bits(values):
     if not values:
@@ -194,17 +210,17 @@ def _entropy_bits(values):
 
 
 def _position_entropies(blocks):
-    nib = [_nibbles(b) for b in blocks]
-    npos = len(nib[0])
-    return [_entropy_bits([row[p] for row in nib]) for p in range(npos)]
+    npos = len(blocks[0])
+    return [_entropy_bits([b[p] for b in blocks]) for p in range(npos)]
 
 
 def _hist_str(blocks):
     c = collections.Counter()
     for b in blocks:
-        c.update(_nibbles(b))
+        c.update(b)
     total = sum(c.values()) or 1
-    return " ".join(f"{x:x}:{100 * c[x] / total:.0f}%" for x in range(16))
+    top = sorted(c.items(), key=lambda kv: -kv[1])[:8]
+    return " ".join(f"{v}:{100 * cnt / total:.0f}%" for v, cnt in sorted(top))
 
 
 def _collision_rate(blocks):
@@ -227,18 +243,18 @@ def collect(label, elf_path, seeds, entry=DEFAULT_ENTRY, vinegar_len=VINEGAR_LEN
         "collision_rate": _collision_rate(vs),
         "mean_pos_entropy": sum(ent) / len(ent),
         "pos_entropy": ent,
-        "nibble_hist": _hist_str(vs),
+        "byte_hist": _hist_str(vs),
         "blocks_hex": [v.hex() for v in vs],
     }
     print(f"[i] {label}: {len(seeds)} seeds -> {res['distinct']} distinct block(s), "
           f"collision rate {res['collision_rate']:.3f}, "
           f"mean per-position entropy {res['mean_pos_entropy']:.2f} bits")
-    print(f"[i] {label}: nibble histogram (value distribution): {res['nibble_hist']}")
+    print(f"[i] {label}: byte histogram (top values): {res['byte_hist']}")
     return res
 
 
 def compare(res_c, res_f, n_seeds):
-    hmax = min(4.0, math.log2(n_seeds)) if n_seeds > 1 else 0.0
+    hmax = min(math.log2(ALPHABET), math.log2(n_seeds)) if n_seeds > 1 else 0.0
     live_t = LIVE_FRAC * hmax
     frozen_t = FROZEN_FRAC * hmax
 
@@ -263,13 +279,13 @@ def main():
                     help="fixed observation point: the signing entry symbol whose "
                          "vinegar is captured (default %(default)s). The faulty ELF's "
                          "injected fault may live anywhere in the call tree; this only "
-                         "names where the vinegar is read, and is the SAME for every "
+                         "names where the sk pointer is read, and is the SAME for every "
                          "gated ELF pair.")
     ap.add_argument("--vinegar-len", type=int, default=VINEGAR_LEN,
-                    help="byte length of the vinegar shake256 output used to "
-                         "identify it (default %(default)s for MAYO_1).")
+                    help="byte length of the vinegar hash_final_digest output used "
+                         "to identify it (default %(default)s = _V_BYTE for OV_Ip).")
     ap.add_argument("--n-seeds", type=int, default=64,
-                    help="number of random private seeds swept (default 64).")
+                    help="number of random sk_seed values swept (default 64).")
     ap.add_argument("--seed", type=int, default=1, help="RNG seed for the swept seeds.")
     ap.add_argument("--report", default=None)
     args = ap.parse_args()
@@ -283,10 +299,10 @@ def main():
         sys.exit(1)
 
     rng = random.Random(args.seed)
-    seeds = [bytes(rng.randrange(256) for _ in range(PRIV_LEN)) for _ in range(args.n_seeds)]
+    seeds = [bytes(rng.randrange(256) for _ in range(SEED_LEN)) for _ in range(args.n_seeds)]
 
     print("=" * 74)
-    print("MAYO vinegar secret-dependence DISTRIBUTION test (correct vs faulty)")
+    print("UOV vinegar secret-dependence DISTRIBUTION test (sk_seed sweep, correct vs faulty)")
     print("=" * 74)
 
     try:
@@ -316,14 +332,14 @@ def main():
     if lf >= 0.999:
         verdict = "full"
         print("[!] FULL COLLAPSE: every secret-dependent position of the vinegar is "
-              "frozen in the faulty build -- the private seed no longer enters the "
-              "vinegar PRG, so the vinegar is attacker-recomputable from public data.")
+              "frozen in the faulty build -- sk_seed no longer enters the vinegar hash, "
+              "so the vinegar is attacker-recomputable from public data (M, salt).")
         exit_code = 1
     elif lf > 0.0:
         verdict = "partial"
         print(f"[!] PARTIAL COLLAPSE: {cmp['n_collapsed']} of {cmp['n_live_in_correct']} "
               "secret-dependent vinegar positions are frozen in the faulty build. "
-              f"Collapsed nibble positions: {cmp['collapsed_positions']}")
+              f"Collapsed byte positions: {cmp['collapsed_positions']}")
         exit_code = 1
     else:
         verdict = "none"

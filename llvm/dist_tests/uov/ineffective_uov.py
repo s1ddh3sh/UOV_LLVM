@@ -25,17 +25,21 @@ p-value. It reports, per output position, how many of the 256 ordered
 (s1, s2) pairs show d1 != d2 (a "disagreement": whether the fault is
 silently absorbed differs between s1 and s2, for this one background).
 
+Positions are elements of the output as decoded by output_repr.py (one per
+F_q coefficient, also for the 7-bit packed pk/signature; one per byte for
+byte outputs; one per uint64 / int32 word), and d is exact equality of the
+decoded element.
+
 Usage:
-    python3 ineffective_paired_test.py \
-        --dist-dir test_uov/m_vec_add/dist_paired \
-        --out-buf acc --active-len 40 --out-word-size 1
+    python3 ineffective_uov.py \
+        --dist-dir test_uov/Fq_sub/binOpFault/Fq_sub_line0_zero/dist_paired \
+        --out-buf ret --active-len 1 --out-repr fq:*
 """
 
 import argparse
 import glob
 import json
 import re
-import struct
 import os
 import sys
 
@@ -43,15 +47,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from dist_tests.common.ineffective import analyse  # noqa: E402
+from dist_tests.uov.output_repr import decode  # noqa: E402
 
-
-def decode_words(values, word_size):
-    if word_size == 1:
-        return list(values)
-    if word_size == 4:
-        n = len(values) // 4
-        return list(struct.unpack(f"<{n}i", bytes(values)))
-    raise ValueError(f"unsupported word size {word_size}")
 
 
 def get_buffer(record, buf_name):
@@ -73,8 +70,9 @@ def get_buffer(record, buf_name):
 
 _FNAME_RE = re.compile(r"correct_sv(\d+)\.json")
 
-def load_sweep(dist_dir, out_buf, active_len, out_word_size):
-    """Returns d[sv] = numpy bool array of length active_len."""
+def load_sweep(dist_dir, out_buf, active_len, out_repr):
+    """Returns d[sv] = numpy bool array of length <= active_len: whether each
+    decoded output element is unchanged by the fault."""
     d = {}
     for cpath in sorted(glob.glob(f"{dist_dir}/correct_sv*.json")):
         basename = os.path.basename(cpath)
@@ -89,13 +87,11 @@ def load_sweep(dist_dir, out_buf, active_len, out_word_size):
         with open(fpath) as f:
             fdata = json.load(f)
 
-        co = np.asarray(decode_words(get_buffer(c, out_buf), out_word_size), dtype=np.int64)
-        fo = np.asarray(decode_words(get_buffer(fdata, out_buf), out_word_size), dtype=np.int64)
-        co = co[:active_len]
-        fo = fo[:active_len]
-        delta = np.bitwise_xor(co, fo)
-
-        d[sv] = ((delta & 15) == 0)
+        co, _ = decode(out_repr, get_buffer(c, out_buf))
+        fo, _ = decode(out_repr, get_buffer(fdata, out_buf))
+        n = min(len(co), len(fo), active_len)
+        # whole element (MAYO compared a GF(16) nibble with & 15)
+        d[sv] = np.array([co[i] == fo[i] for i in range(n)], dtype=bool)
 
     return d
 def main():
@@ -106,14 +102,17 @@ def main():
                          "the J draws of seed 1, ...")
     ap.add_argument("--out-buf", required=True)
     ap.add_argument("--active-len", type=int, required=True)
-    ap.add_argument("--out-word-size", type=int, default=1, choices=[1, 4])
+    ap.add_argument("--out-repr", default="fq:*",
+                    help="output representation (output_repr.py; "
+                         "default: output_repr.py <func> <out_buf>)")
     ap.add_argument("--eph-draws", type=int, default=1,
                     help="J, the number of ephemeral draws per public seed "
                          "(default 1: no ephemeral input)")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
-    sweeps = [load_sweep(d, args.out_buf, args.active_len, args.out_word_size)
+    print(f"[i] output '{args.out_buf}' representation: {args.out_repr}")
+    sweeps = [load_sweep(d, args.out_buf, args.active_len, args.out_repr)
               for d in args.dist_dir]
     secret_values = sorted(set.intersection(*(set(w) for w in sweeps)))
     if len(secret_values) < 2:

@@ -1,51 +1,44 @@
 #!/usr/bin/env python3
-"""direct_leak.py -- direct-leak test for MAYO (round-3).
+"""direct_leak.py -- direct-leak test for UOV (round 2).
 
-Question: does the fault write the secret straight into an output? For an
-input x, run the correct build f and the faulted build f~, and look only at
-the output positions the fault changed, C = { j : f~(x)[j] != f(x)[j] }:
+Question: does the fault make an output equal to the secret? For an input
+x, run the correct build f and the faulted build f~ and compare each output
+buffer O with the secret-buf S (then, if none matches, each eph_secret):
 
-    trace leaks  iff  C is not empty  and  f~(x)[j] == secret[j] for every j in C
+    trace leaks  iff  f~(x).O == S  and  f(x).O != S
 
-i.e. every value the fault changed is now the secret's value at the same
-index (e.g. s[0] = Vdec[0] + Ox[0] faulted to s[0] = Ox[0]). A fault that
-hits one loop iteration changes one position, so this is checked position
-by position, not as a whole-buffer match. Since f~(x)[j] != f(x)[j], the
-correct output does not hold the secret there: the fault put it there.
+"==" compares the bytes the two have in common, n = min(len O, len S), and
+requires any further bytes of O to be zero: a scalar output equal to a
+narrower scalar secret (ret == X), an output that is a prefix of a larger
+secret (sig == Sd[:|sig|]), or a larger output holding just the secret.
+f(x).O != S makes sure the fault put the secret there: a function that
+copies its secret by design (store_UOV_SEED) does not count.
 
-Over several trace pairs, an output buffer leaks iff
-  - the fault changed it in at least one trace (traces where the fault was
+Over several trace pairs, the function leaks S through O iff
+  - the fault changed O in at least one trace (traces where it was
     ineffective say nothing and are ignored),
-  - every trace in which it changed leaks, and
-  - the secret values written there are not the same in all those traces.
-The last condition rules out chance: a fault that forces a constant (e.g.
-zero) matches a secret that happens to equal that constant, but cannot
-follow a secret that changes from trace to trace. A single trace is
-therefore never enough; the trace pairs are taken round-robin from all of
-the fault's collected directories (public seeds, ephemeral draws), so that
-the secret differs between them.
+  - in every trace where it changed O, f~(x).O == S, and
+  - S is not the same in all those traces (a fault that forces a constant,
+    e.g. zero, could equal a secret that happens to be that constant, but
+    cannot follow one that changes).
+Trace pairs are taken round-robin from all of the fault's collected
+directories (public seeds, ephemeral draws), so S differs between them.
 
-The secret-buf (the "secret-buf" of uov.json) is checked first. If no
-output leaks it, each "eph_secret" buffer of the function (if any) is
-checked the same way: under the document's assumption a leak of an
-ephemeral input is also a leak. The detail says which one was found
-(secret-buf: / eph_secret:).
-
-The reference value of a checked buffer is the one the function saw:
-inputs[buf] (inputs["<buf>_pre"] for an in-place buffer), or, when the
-buffer is itself an output (e.g. a keypair's sk), the correct run's
-outputs[buf]; outputs that are checked buffers are not compared.
+The reference value of S is the one the function saw: inputs[S]
+(inputs["<S>_pre"] for an in-place buffer), or, when S is itself an output
+(e.g. a keypair's sk), the correct run's outputs[S]; outputs that are
+checked buffers are not compared.
 
 uov.json may name a buffer by its C parameter or by the call-site buffer
-the driver bound it to (e.g. mat_add's "Ox" is parameter b); traces are keyed
-by parameter, so both names are mapped through qemu_witness.json's "alloca"
-aliases first.
+the driver bound it to; traces are keyed by parameter, so names are mapped
+through qemu_witness.json's "alloca" aliases first.
 
 No new sweep is needed: the test reads the trace pairs (correct_sv*.json /
 faulty_sv*.json) already collected under test_uov/<func>/<fault>/. If
-there are none, a few pairs are collected with MAYO's Unicorn run_one()
+there are none, a few pairs are collected with UOV's Unicorn run_one()
 (seed k, ephemeral draw k, no secret override) into
-<fault>/direct_leak_trace/.
+<fault>/direct_leak_trace/. Functions the argument sweep cannot test
+(dist_tests/uov/setup/distributions_unicorn.py UNSUPPORTED) are skipped.
 
 A faulty ELF that gives no verdict within --elf-timeout seconds (default
 120, e.g. a fault that makes the emulated function loop forever) is
@@ -59,9 +52,9 @@ for the same (scheme, function, fault, test) is replaced where it stands,
 otherwise the row is appended; rows of other functions are left as they are.
 
 Paths are relative to llvm/ (test_uov/, build/test_uov/); uov.json is
-read from the MAYO-C root. Usage:
-    python3 dist_tests/direct_leak.py --func mat_add
-    python3 dist_tests/direct_leak.py --func mat_add --traces 32 \\
+read from the UOV repo root. Usage:
+    python3 dist_tests/direct_leak.py --func Fq_sub
+    python3 dist_tests/direct_leak.py --func SIG_GEN --traces 32 \\
         --csv ../direct_leak_report.csv
 """
 
@@ -224,7 +217,8 @@ def existing_trace_pairs(fault_dir, limit):
 def collect_pairs(scheme, func, cfg, witness, active_lengths, correct_elf,
                   faulty_elf, out_dir, n):
     mod = importlib.import_module(f"dist_tests.{scheme}.setup.collect_dist_unicorn")
-    field_mod = 256                     # GF(16)
+    dist = importlib.import_module(f"dist_tests.{scheme}.setup.distributions_unicorn")
+    field_mod = dist.field_mod_for(func)    # 127 for F_q code, 256 for bytes
 
     pairs = []
     for k in range(n):
@@ -261,25 +255,15 @@ def buffer_reference(buf, correct):
     return None, f"'{buf}' not in the trace"
 
 
-def changed_positions_match(value, c_out, f_out):
-    """None if the fault changed nothing in this output; otherwise
-    (leaks, changed positions, secret values at them)."""
-    n = min(len(c_out), len(f_out))
-    changed = [j for j in range(n) if c_out[j] != f_out[j]]
-    if not changed:
-        return None
-    leaks = all(j < len(value) and f_out[j] == value[j] for j in changed)
-    return leaks, changed, tuple(value[j] for j in changed if j < len(value))
-
-
-def fmt_positions(pos):
-    if len(pos) <= 6:
-        return "[" + ", ".join(map(str, pos)) + "]"
-    return f"[{pos[0]}, {pos[1]}, ..., {pos[-1]}] ({len(pos)} positions)"
+def equals_secret(out, secret):
+    """out == secret on their common length, any further bytes of out zero
+    (so a wider scalar output compares as an integer)."""
+    n = min(len(out), len(secret))
+    return n > 0 and out[:n] == secret[:n] and not any(out[n:])
 
 
 def check_buffer(buf, skip_outputs, traces):
-    """Does the fault write `buf` into an output, position by position?
+    """Does the fault make an output equal to `buf`?
     traces: [(correct, faulty)]. Returns (verdict, detail),
     verdict in 'yes' / 'no' / 'skip'."""
     refs = []
@@ -295,25 +279,21 @@ def check_buffer(buf, skip_outputs, traces):
                      - skip_outputs)
     hits, constant, changed_any = [], [], False
     for name in outputs:
-        applicable, values, positions = 0, set(), None
+        changed, leaking, values = 0, 0, set()
         for value, _, correct, faulty in refs:
             c_out = as_bytes(correct.get("outputs", {}).get(name, []))
             f_out = as_bytes(faulty.get("outputs", {}).get(name, []))
-            r = changed_positions_match(value, c_out, f_out)
-            if r is None:
+            if c_out == f_out:
                 continue                # fault ineffective on this output here
-            changed_any = True
-            if not r[0]:
-                applicable = 0          # a changed position not holding buf
-                break
-            applicable += 1
-            values.add(r[2])
-            positions = positions or r[1]
-        if not applicable:
+            changed += 1
+            if equals_secret(f_out, value) and not equals_secret(c_out, value):
+                leaking += 1
+                values.add(value)
+        changed_any |= changed > 0
+        if not changed or leaking != changed:
             continue
-        msg = (f"output '{name}' at {fmt_positions(positions)} holds {where} "
-               f"at the same index in all {applicable} trace(s) where the "
-               f"fault changed it")
+        msg = (f"faulty output '{name}' equals {where} in all {changed} "
+               f"trace(s) where the fault changed it")
         if len(values) > 1:
             hits.append(msg)
         else:
@@ -325,7 +305,7 @@ def check_buffer(buf, skip_outputs, traces):
                       "traces, so a constant could match by chance")
     if not changed_any:
         return "no", "the fault changed no output in the traces"
-    return "no", f"the changed output positions do not hold {where}"
+    return "no", f"no faulty output equals {where}"
 
 
 def check_traces(secret_buf, eph_bufs, traces):
@@ -426,6 +406,11 @@ def judge_with_timeout(args, timeout):
 
 
 def run_function(scheme, func, n_traces, csv_path, elf_timeout=ELF_TIMEOUT_S):
+    dist = importlib.import_module(f"dist_tests.{scheme}.setup.distributions_unicorn")
+    if func in dist.UNSUPPORTED:
+        print(f"[skip] {scheme} / {func}: not testable by the argument sweep "
+              f"-- {dist.UNSUPPORTED[func]}")
+        return
     cfg = load_config(scheme, func)
     if not cfg["secret_buf"]:
         raise SystemExit(f"[!] '{func}' has no secret-buf in {scheme}.json")

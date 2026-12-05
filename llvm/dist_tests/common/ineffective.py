@@ -1,5 +1,5 @@
 """Ineffective-fault decision logic shared by the MAYO / Kyber / Dilithium
-tests (offline: ineffective_uov.py; incremental: early_stop_sweep_unicorn.py).
+tests (offline: ineffective_mayo.py; incremental: early_stop_sweep_unicorn.py).
 
 The sample is a grid: K public seeds p_k and, if the function has an
 ephemeral input, J ephemeral draws r_j, drawn independently of each other

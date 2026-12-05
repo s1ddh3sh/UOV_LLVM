@@ -1,0 +1,7 @@
+function,outcome,time_seconds
+gf_value_barrier_u32.49,ok,29.67
+_load_u32.33,ok,76.24
+gf256_bmask_u32.46,ok,161.60
+_store_u32.34,ok,162.29
+__average_per_function__,,107.45
+__total_wall_clock__,,162.30

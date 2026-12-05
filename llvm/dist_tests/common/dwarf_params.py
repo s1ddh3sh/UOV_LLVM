@@ -21,7 +21,22 @@ eventual storage location. This module answers exactly that, nothing
 more.
 """
 
+import re
+
 from elftools.elf.elffile import ELFFile
+
+# LLVM gives a specialized/outlined clone a symbol name with a trailing
+# ".<digits>" suffix (e.g. `_gf256v_add_u32.31`), but the clone's DWARF
+# !DISubprogram keeps the ORIGINAL source function's name (here
+# `_gf256v_add_u32`, no suffix). So a DWARF-name lookup by the clone's
+# symbol name finds nothing; we fall back to the de-cloned base name.
+_CLONE_SUFFIX_RE = re.compile(r"(?:\.\d+)+$")
+
+
+def _declone(name):
+    """Strip LLVM clone suffixes (".31", ".1.2", ...) from a symbol name."""
+    return _CLONE_SUFFIX_RE.sub("", name)
+
 
 POINTER_TAGS = ("DW_TAG_pointer_type", "DW_TAG_array_type")
 TRANSPARENT_TAGS = (
@@ -120,7 +135,12 @@ def pointer_param_order(elf_path, func_name):
     except KeyError:
         want_addr = None
 
-    candidates = []  # (low_pc, [bool, ...])
+    # Try the symbol name as-is first; if it is an LLVM clone whose DWARF
+    # subprogram keeps the base source name, fall back to that base name.
+    search_names = [func_name]
+    base_name = _declone(func_name)
+    if base_name != func_name:
+        search_names.append(base_name)
 
     with open(elf_path, "rb") as fh:
         elf = ELFFile(fh)
@@ -128,22 +148,28 @@ def pointer_param_order(elf_path, func_name):
             raise RuntimeError(f"{elf_path}: no DWARF debug info present")
         dwarf = elf.get_dwarf_info()
 
-        for cu in dwarf.iter_CUs():
-            for die in _find_subprogram_dies(cu, func_name):
-                low_pc = die.attributes.get("DW_AT_low_pc")
-                if low_pc is None:
-                    continue  # declaration-only DIE, skip
-                addr = low_pc.value & ~1  # strip thumb bit defensively
+        candidates = []  # (low_pc, [bool, ...])
+        for search_name in search_names:
+            for cu in dwarf.iter_CUs():
+                for die in _find_subprogram_dies(cu, search_name):
+                    low_pc = die.attributes.get("DW_AT_low_pc")
+                    if low_pc is None:
+                        continue  # declaration-only DIE, skip
+                    addr = low_pc.value & ~1  # strip thumb bit defensively
 
-                params = []
-                for child in die.iter_children():
-                    if child.tag == "DW_TAG_formal_parameter":
-                        params.append(_param_is_pointer(child, cu))
-                    elif child.tag == "DW_TAG_unspecified_parameters":
-                        # varargs "..." -- not a real formal parameter,
-                        # ignore.
-                        continue
-                candidates.append((addr, params))
+                    params = []
+                    for child in die.iter_children():
+                        if child.tag == "DW_TAG_formal_parameter":
+                            params.append(_param_is_pointer(child, cu))
+                        elif child.tag == "DW_TAG_unspecified_parameters":
+                            # varargs "..." -- not a real formal parameter,
+                            # ignore.
+                            continue
+                    candidates.append((addr, params))
+            if candidates:
+                # Prefer the most specific name that matched; only fall
+                # back to the base name when the exact name found nothing.
+                break
 
     if not candidates:
         raise RuntimeError(

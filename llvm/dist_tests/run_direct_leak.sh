@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
 #
 # run_direct_leak.sh -- run the direct-leak test (dist_tests/direct_leak.py:
-# do the output positions a fault changes now hold the secret-buf, or else
-# an eph_secret, at the same index?) for
+# does a faulty output equal the secret-buf, or else an eph_secret?) for
 #
 #   1. one function:          ./dist_tests/run_direct_leak.sh uov <func>
 #   2. every function of uov.json:
 #                             ./dist_tests/run_direct_leak.sh [uov]
 #
 # Run from anywhere: the script cds to llvm/ (test_uov/, build/test_uov/
-# are relative to it); uov.json is read from the MAYO-C root.
+# are relative to it); uov.json is read from the UOV repo root.
 #
 # Options (after the positional arguments):
 #   --traces N   existing trace pairs to use per faulty ELF, taken round-robin
 #                over its collected directories (0 = all). Default 16.
 #   --csv PATH   summary CSV, one row per faulty ELF, in generic_tests_plot.py's
-#                schema. Default <MAYO-C root>/direct_leak_report.csv, from
+#                schema. Default <UOV root>/direct_leak_report.csv, from
 #                any cwd (where generic_tests_plot.py reads it); an explicit
 #                relative PATH is relative to your cwd. Not overwritten: the
 #                rows of each function tested are replaced in place (or
@@ -28,6 +27,12 @@
 #
 # Before testing a function, any ELF missing for a .ll under
 # test_uov/<func>/ is built with dist_tests/uov/uov_build.sh test_uov/<func>.
+# Functions the argument sweep cannot test (AES-context functions,
+# example_uov; dist_tests/uov/setup/distributions_unicorn.py) are skipped.
+#
+# The test reads the trace pairs run_combined_unicorn.sh collected; for a
+# fault without any, direct_leak.py collects a few itself (needs the
+# witness and active_lengths.json, i.e. calibration has run).
 #
 # Each faulty ELF's verdict is also written to
 #   test_uov/<func>/<faulty_stem>/direct_leak_result.txt
@@ -39,7 +44,7 @@ set -uo pipefail
 SCHEME="uov"
 FUNC=""
 TRACES=16
-CSV=""   # default: <MAYO-C root>/direct_leak_report.csv, set below
+CSV=""   # default: <UOV root>/direct_leak_report.csv, set below
 ELF_TIMEOUT=120
 FUNC_TIMEOUT=1800
 
@@ -50,7 +55,7 @@ while [[ $# -gt 0 ]]; do
         --csv) CSV="$2"; shift 2 ;;
         --elf-timeout) ELF_TIMEOUT="$2"; shift 2 ;;
         --func-timeout) FUNC_TIMEOUT="$2"; shift 2 ;;
-        -h|--help) sed -n '2,33p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,39p' "$0"; exit 0 ;;
         --*) echo "[!] unrecognized option: $1" >&2; exit 1 ;;
         *) POSITIONAL+=("$1"); shift ;;
     esac
@@ -67,9 +72,9 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_PY="${SCRIPT_DIR}/direct_leak.py"
-MAYO_BUILD="${SCRIPT_DIR}/uov/uov_build.sh"
+UOV_BUILD="${SCRIPT_DIR}/uov/uov_build.sh"
 CONFIG_JSON="../uov.json"
-# The default lives at the MAYO-C root whatever the caller's cwd (that is
+# The default lives at the UOV root whatever the caller's cwd (that is
 # where generic_tests_plot.py reads it); an explicit relative --csv is
 # relative to the caller's cwd, so resolve it before the cd.
 if [[ -z "$CSV" ]]; then
@@ -97,7 +102,7 @@ ensure_elfs() {
     done < <(find -L "$dir" -type f -name '*.ll' -print0)
     [[ "$missing" -eq 0 && -f "${dir}/qemu_witness.json" ]] && return 0
     echo "[i] ${missing} ELF(s) or the witness missing for ${func}: running uov_build.sh ${dir}"
-    "$MAYO_BUILD" "$dir"
+    "$UOV_BUILD" "$dir"
 }
 
 # Function keys of uov.json, one per line.

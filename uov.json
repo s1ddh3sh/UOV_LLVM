@@ -3,5 +3,203 @@
         "secret-buf": "S",
         "eph_secret": "vinegar",
         "output": "mat_l1"
+    },
+
+    "ov_calc_l1_mat": {
+        "secret-buf": "sk",
+        "eph_secret": "vinegar",
+        "output": "mat_l1"
+    },
+    "ov_sign_core": {
+        "secret-buf": "sk",
+        "output": "signature",
+        "fixed-scalars": "mlen"
+    },
+
+    "pqov_uov_Ip_ref_generate_keypair": {
+        "secret-buf": "sk_seed",
+        "output": "rpk"
+    },
+    "pqov_uov_Ip_ref_keypair": {
+        "secret-buf": "sk",
+        "output": "pk"
+    },
+    "pqov_uov_Ip_ref_ov_sign": {
+        "secret-buf": "sk",
+        "output": "signature",
+        "fixed-scalars": "mlen"
+    },
+    "pqov_uov_Ip_ref_sign": {
+        "secret-buf": "sk",
+        "output": "sm",
+        "fixed-scalars": "mlen"
+    },
+    "pqov_uov_Ip_ref_signature": {
+        "secret-buf": "sk",
+        "output": "sig",
+        "fixed-scalars": "mlen"
+    },
+    "pqov_uov_Ip_ref_randombytes": {
+        "secret-buf": "x",
+        "output": "x",
+        "fixed-scalars": "xlen"
+    },
+
+    "pqov_uov_Ip_ref_calculate_F2_P3": {
+        "secret-buf": "S",
+        "output": "P3"
+    },
+    "pqov_uov_Ip_ref_batch_quad_trimat_eval_gf256": {
+        "secret-buf": "trimat",
+        "eph_secret": "x",
+        "output": "y",
+        "fixed-scalars": "dim,size_batch"
+    },
+    "pqov_uov_Ip_ref_batch_trimat_madd_gf256": {
+        "secret-buf": "btriA",
+        "output": "bC",
+        "fixed-scalars": "Bheight,size_Bcolvec,Bwidth,size_batch"
+    },
+    "pqov_uov_Ip_ref_batch_trimatTr_madd_gf256": {
+        "secret-buf": "btriA",
+        "output": "bC",
+        "fixed-scalars": "Bheight,size_Bcolvec,Bwidth,size_batch"
+    },
+    "pqov_uov_Ip_ref_batch_upper_matTr_x_mat_gf256": {
+        "secret-buf": "A_to_tr",
+        "output": "bC",
+        "fixed-scalars": "Aheight,size_Acolvec,Awidth,Bwidth,size_batch"
+    },
+    "pqov_uov_Ip_ref_gf256mat_prod": {
+        "secret-buf": "matA",
+        "output": "c",
+        "fixed-scalars": "n_A_vec_byte,n_A_width"
+    },
+    "pqov_uov_Ip_ref_gf256mat_prod_ref": {
+        "secret-buf": "matA",
+        "output": "c",
+        "fixed-scalars": "n_A_vec_byte,n_A_width"
+    },
+
+    "pqov_uov_Ip_ref_hash_init": {
+        "secret-buf": "ctx",
+        "output": "ctx"
+    },
+    "pqov_uov_Ip_ref_hash_update": {
+        "secret-buf": "ctx",
+        "output": "ctx",
+        "fixed-scalars": "mlen"
+    },
+    "pqov_uov_Ip_ref_hash_final_digest": {
+        "secret-buf": "ctx",
+        "output": "out",
+        "fixed-scalars": "outlen"
+    },
+    "pqov_uov_Ip_ref_hash_ctx_copy": {
+        "secret-buf": "octx",
+        "output": "nctx"
+    },
+
+    "ov_fips202_ref_shake256_init": {
+        "secret-buf": "state",
+        "output": "state"
+    },
+    "ov_fips202_ref_shake256_absorb": {
+        "secret-buf": "state",
+        "output": "state",
+        "fixed-scalars": "inlen"
+    },
+    "ov_fips202_ref_shake256_finalize": {
+        "secret-buf": "state",
+        "output": "state"
+    },
+    "ov_fips202_ref_shake256_squeezeblocks": {
+        "secret-buf": "state",
+        "output": "out",
+        "fixed-scalars": "nblocks"
+    },
+    "ov_fips202_ref_shake256_squeeze": {
+        "secret-buf": "state",
+        "output": "out",
+        "fixed-scalars": "outlen"
+    },
+
+    "keccak_init": {
+        "secret-buf": "s",
+        "output": "s"
+    },
+    "keccak_absorb": {
+        "secret-buf": "s",
+        "output": "s",
+        "fixed-scalars": "pos,r,inlen"
+    },
+    "keccak_finalize": {
+        "secret-buf": "s",
+        "output": "s",
+        "fixed-scalars": "pos,r,p"
+    },
+    "keccak_squeezeblocks": {
+        "secret-buf": "s",
+        "output": "out",
+        "fixed-scalars": "nblocks,r"
+    },
+    "keccak_squeeze": {
+        "secret-buf": "s",
+        "output": "out",
+        "fixed-scalars": "outlen,pos,r"
+    },
+    "KeccakF1600_StatePermute": {
+        "secret-buf": "state",
+        "output": "state"
+    },
+
+    "_gf256v_add_u32.31": {
+        "secret-buf": "a",
+        "output": "accu_b",
+        "fixed-scalars": "_num_byte"
+    },
+    "_gf256v_add_u32_aligned.32": {
+        "secret-buf": "a",
+        "output": "accu_b",
+        "fixed-scalars": "_num_byte"
+    },
+    "_gf256v_madd_u32.44": {
+        "secret-buf": "a",
+        "output": "accu_c",
+        "fixed-scalars": "_num_byte"
+    },
+    "_gf256v_madd_u32_aligned.45": {
+        "secret-buf": "a",
+        "output": "accu_c",
+        "fixed-scalars": "_num_byte"
+    },
+    "gf256_bmask_u32.46": {
+        "secret-buf": "b",
+        "output": "bm"
+    },
+    "gf256v_mul_bmask_u32.47": {
+        "secret-buf": "bm",
+        "output": "ret"
+    },
+    "gf_bit_mask_u32.48": {
+        "secret-buf": "b",
+        "output": "ret",
+        "fixed-scalars": "i"
+    },
+    "gf_value_barrier_u32.49": {
+        "secret-buf": "x",
+        "output": "ret"
+    },
+    "_load_u32.33": {
+        "secret-buf": "a",
+        "output": "ret"
+    },
+    "_store_u32.34": {
+        "secret-buf": "r",
+        "output": "a"
+    },
+    "store64": {
+        "secret-buf": "u",
+        "output": "x"
     }
 }

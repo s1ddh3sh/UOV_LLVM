@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """func_config.py -- shared helper for reading the root-level
 <algo>.json curated config maps (dilithium.json / kyber.json /
-uov.json), keyed by function name, e.g.:
+mayo.json), keyed by function name, e.g.:
 
     {"mat_add": {"secret-buf": "Ox", "fixed-scalars": "m,n"}}
 

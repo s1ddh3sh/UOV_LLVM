@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
 # run_weak_system_compute_P3.sh — run weak_system_compute_P3.py's
-# GF(16)-linearity probe for MAYO, once per faulty gated ELF found under
-# build/test_mayo/<func_name>, against that function's correct gated ELF.
+# GF(16)-linearity probe for UOV, once per faulty gated ELF found under
+# build/test_uov/<func_name>, against that function's correct gated ELF.
 #
 # The probe's --func is ALWAYS compute_P3, regardless of <func_name>: per
 # weak_system_compute_P3.py's own docstring, compute_P3 is the one place in
-# MAYO where the secret O legitimately appears quadratically, so it is the
+# UOV where the secret O legitimately appears quadratically, so it is the
 # fixed observation point, no matter where in the call tree a given
 # <func_name>'s fault actually lives. <func_name> only selects which
-# full_mayo_gated/ ELF pair to test.
+# full_uov_gated/ ELF pair to test.
 #
 # With NO <func_name>, EVERY function's faulty ELFs are tested, in one shared
 # pool of up to N parallel probes (-j / --jobs, default: nproc). Each probe is
@@ -19,24 +19,24 @@
 # no faulty ELFs).
 #
 # Building (--build / --no-build):
-#   --build      Freshly (re)build this/every function's full_mayo_gated/ ELFs
-#                from their .ll with mayo_build.sh before probing. mayo_build.sh
+#   --build      Freshly (re)build this/every function's full_uov_gated/ ELFs
+#                from their .ll with uov_build.sh before probing. uov_build.sh
 #                wipes build/<gated dir> first, so the gated ELFs are fresh.
-#   --no-build   (default) Use the ELFs already under build/test_mayo/<func>/;
+#   --no-build   (default) Use the ELFs already under build/test_uov/<func>/;
 #                a function whose correct gated ELF is missing is skipped.
 #   Building is only done for the default --elf-dir; with an explicit --elf-dir
 #   the tree is assumed prebuilt and --build is ignored for it.
 #
-# ELF layout assumed (default --elf-dir is build/test_mayo/<func_name>):
-#   <elf-dir>/full_mayo_gated/gated_<func_name>.elf  -- the correct build
-#   <elf-dir>/**/full_mayo_gated/*.elf               -- every other gated .elf
+# ELF layout assumed (default --elf-dir is build/test_uov/<func_name>):
+#   <elf-dir>/full_uov_gated/gated_<func_name>.elf  -- the correct build
+#   <elf-dir>/**/full_uov_gated/*.elf               -- every other gated .elf
 #                                  (searched recursively) is a faulty variant,
 #                                  tested one at a time against the correct build.
 #
 # For each faulty ELF, the probe's stdout/report are stored in the equivalent
-# subdirectory under test_mayo/<func_name>/, e.g.:
-#   build/test_mayo/compute_P3/loopOrFuncSkip/full_mayo_gated/gated_compute_P3_fnSkip_P1_times_O_line0.elf
-#     -> test_mayo/compute_P3/loopOrFuncSkip/full_mayo_gated/gated_compute_P3_fnSkip_P1_times_O_line0/weak_system_compute_P3_result.txt
+# subdirectory under test_uov/<func_name>/, e.g.:
+#   build/test_uov/compute_P3/loopOrFuncSkip/full_uov_gated/gated_compute_P3_fnSkip_P1_times_O_line0.elf
+#     -> test_uov/compute_P3/loopOrFuncSkip/full_uov_gated/gated_compute_P3_fnSkip_P1_times_O_line0/weak_system_compute_P3_result.txt
 #        .../weak_system_compute_P3_report.json
 #
 # Usage:
@@ -48,7 +48,7 @@
 # --positions defaults to "all"; --n-tests defaults to 1. -j defaults to nproc/2.
 # --quick-checks N (probe default 4): randomized linearity pre-check; a probe
 # that provably breaks linearity skips the 624-vector basis sweep. 0 = always
-# do the full sweep. Nested full_mayo_gated/full_mayo_gated/ (gated_gated_*)
+# do the full sweep. Nested full_uov_gated/full_uov_gated/ (gated_gated_*)
 # copies, from re-running fuseback_gen.sh, are ignored.
 #
 # Examples:
@@ -59,17 +59,17 @@
 
 set -uo pipefail
 
-PROBE_FUNC="compute_P3"
-GATED_DIR="full_mayo_gated"
+PROBE_FUNC="pqov_uov_Ip_ref_calculate_F2_P3"
+GATED_DIR="full_uov_gated"
 
 # Anchor every path to this script's location so the driver works from any cwd.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 PROBE_PY="${SCRIPT_DIR}/weak_system_compute_P3.py"
-MAYO_BUILD="${SCRIPT_DIR}/mayo_build.sh"
+UOV_BUILD="${SCRIPT_DIR}/uov_build.sh"
 
 # func_name is optional: a leading non-"--" argument is the function; otherwise
-# every test_mayo/<func>/ directory is run.
+# every test_uov/<func>/ directory is run.
 FUNC_NAME=""
 if [[ $# -gt 0 && "$1" != --* ]]; then
     FUNC_NAME="$1"; shift
@@ -114,8 +114,8 @@ if ! [[ "$TIMEOUT" =~ ^[0-9]+$ ]]; then
     echo "[!] --timeout must be a non-negative integer (seconds; 0 disables), got: ${TIMEOUT}" >&2; exit 1
 fi
 
-# All relative paths are repo-root relative (matching mayo_build.sh's own
-# build/test_mayo/... convention), so run from the repo root.
+# All relative paths are repo-root relative (matching uov_build.sh's own
+# build/test_uov/... convention), so run from the repo root.
 cd "$REPO_ROOT"
 [[ -f "$PROBE_PY" ]] || { echo "[!] required script not found: $PROBE_PY" >&2; exit 1; }
 
@@ -148,32 +148,32 @@ fi
 # ---------------------------------------------------------------------------
 plan_one_func() {
     local func_name="$1"
-    local src_dir="test_mayo/${func_name}"
-    local out_dir="test_mayo/${func_name}"
+    local src_dir="test_uov/${func_name}"
+    local out_dir="test_uov/${func_name}"
     local elf_dir elf_dir_default=1
     if [[ -n "$ELF_DIR_OVERRIDE" ]]; then
         elf_dir="$ELF_DIR_OVERRIDE"; elf_dir_default=0
     else
-        elf_dir="build/test_mayo/${func_name}"
+        elf_dir="build/test_uov/${func_name}"
     fi
 
     local correct_elf="${elf_dir}/${GATED_DIR}/gated_${func_name}.elf"
 
-    # --build: freshly rebuild every full_mayo_gated/ dir's ELFs from their .ll
-    # (mayo_build.sh wipes build/<gated dir> first). Only for the default
+    # --build: freshly rebuild every full_uov_gated/ dir's ELFs from their .ll
+    # (uov_build.sh wipes build/<gated dir> first). Only for the default
     # --elf-dir; an explicit --elf-dir is assumed prebuilt.
     if [[ "$BUILD" -eq 1 && "$elf_dir_default" -eq 1 ]]; then
-        [[ -x "$MAYO_BUILD" ]] || { echo "[!] mayo_build.sh not found/executable: $MAYO_BUILD" >&2; return 1; }
+        [[ -x "$UOV_BUILD" ]] || { echo "[!] uov_build.sh not found/executable: $UOV_BUILD" >&2; return 1; }
         local _gdir _built=0
         echo "[i] ${func_name}: (--build) freshly building all ${GATED_DIR}/ ELFs under ${src_dir} ..."
         while IFS= read -r _gdir; do
             echo "[i]   building ${_gdir}"
-            # mayo_build.sh also tries to extract a qemu_witness.json keyed to
+            # uov_build.sh also tries to extract a qemu_witness.json keyed to
             # the TARGET dir's own basename; a ${GATED_DIR}/ subdir has no
             # "${GATED_DIR}.ll", so it returns non-zero AFTER the ELFs are
             # produced. This probe needs no witness, so that non-zero exit is
             # not fatal -- the real check is whether the correct ELF exists below.
-            "$MAYO_BUILD" "$_gdir" || echo "[i]   ${_gdir}: build script non-zero (likely witness extraction only) -- continuing" >&2
+            "$UOV_BUILD" "$_gdir" || echo "[i]   ${_gdir}: build script non-zero (likely witness extraction only) -- continuing" >&2
             _built=$((_built + 1))
         done < <(find "$src_dir" -type d -name "${GATED_DIR}" -not -path "*/${GATED_DIR}/${GATED_DIR}" | sort)
         [[ "$_built" -gt 0 ]] || { echo "[!] ${func_name}: no ${GATED_DIR}/ source dirs under ${src_dir} -- skipping" >&2; return 1; }
@@ -244,18 +244,18 @@ run_one_job() {
 }
 
 # ---------------------------------------------------------------------------
-# Single function, or every function directory under test_mayo/ (round3 has no
-# mayo.json, so the function list is the set of test_mayo/<func>/ directories).
+# Single function, or every function directory under test_uov/ (round3 has no
+# uov.json, so the function list is the set of test_uov/<func>/ directories).
 # ---------------------------------------------------------------------------
 if [[ -n "$FUNC_NAME" ]]; then
     FUNCS=("$FUNC_NAME")
 else
-    [[ -d test_mayo ]] || { echo "[!] test_mayo/ not found under $REPO_ROOT" >&2; exit 1; }
+    [[ -d test_uov ]] || { echo "[!] test_uov/ not found under $REPO_ROOT" >&2; exit 1; }
     FUNCS=()
     while IFS= read -r d; do
         FUNCS+=("$(basename "$d")")
-    done < <(find test_mayo -mindepth 1 -maxdepth 1 -type d | sort)
-    echo "[i] no func_name given: running all ${#FUNCS[@]} function(s) under test_mayo/ (build=${BUILD})"
+    done < <(find test_uov -mindepth 1 -maxdepth 1 -type d | sort)
+    echo "[i] no func_name given: running all ${#FUNCS[@]} function(s) under test_uov/ (build=${BUILD})"
 fi
 
 # Plan pass (serial): (re)build what's needed and resolve the correct ELF for
@@ -280,7 +280,7 @@ if [[ ${#TIMEOUT_CMD[@]} -gt 0 ]]; then
     echo "[i] per-probe timeout: ${TIMEOUT}s (SIGKILL +10s); pass --timeout 0 to disable"
 fi
 
-RC_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mayo_weak_rc.XXXXXX")"
+RC_DIR="$(mktemp -d "${TMPDIR:-/tmp}/uov_weak_rc.XXXXXX")"
 trap 'rm -rf "$RC_DIR"' EXIT
 
 # Bounded job pool: launch up to JOBS probes at once, throttling with `wait -n`.
@@ -333,7 +333,7 @@ echo ""
 echo "=========================================================================="
 echo "=== weak_system_compute_P3: ${#FUNCS[@]} function(s), ${#SKIPPED[@]} skipped, ${TOTAL_JOBS} probe(s) ==="
 echo "[i] total ELF(s) flagged a weak-system collapse: ${TOTAL_DETECTED}"
-echo "[i] per-faulty-ELF results under: test_mayo/<func>/<faulty_elf_relpath>/weak_system_compute_P3_result.txt"
+echo "[i] per-faulty-ELF results under: test_uov/<func>/<faulty_elf_relpath>/weak_system_compute_P3_result.txt"
 for f in "${SKIPPED[@]}"; do
     echo "[!] skipped: $f" >&2
 done

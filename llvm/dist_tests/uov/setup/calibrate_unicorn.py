@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-calibrate_unicorn.py (mayo) — drop-in replacement for calibrate.py that
+calibrate_unicorn.py (uov) — drop-in replacement for calibrate.py that
 runs every probe IN-PROCESS via the Unicorn Cortex-M4 emulator
 (dist_tests/common/unicorn_runner.py) instead of spawning a fresh
 qemu-system-arm + gdb-multiarch subprocess pair per probe. Same CLI
@@ -20,6 +20,10 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
 
 from dist_tests.common.unicorn_runner import run_trial, TrialError
+from dist_tests.uov.setup.distributions_unicorn import (
+    field_mod_for,
+    sample_for_distribution,
+)
 
 SKIP_CALIBRATION_BELOW = 128  # buffers <= this size: just use full
                                  # length directly, calibration overhead
@@ -41,7 +45,8 @@ def run_probe(elf_path, witness_path, func, field_mod, buf_name,
     try:
         return run_trial(
             elf_path, layout, func, "probe", field_mod, 0, "correct",
-            fixed_set, None, probe_buf=buf_name, probe_len=probe_len,
+            fixed_set, sample_for_distribution, probe_buf=buf_name,
+            probe_len=probe_len,
             probe_seed=seed, co_seed=co_seed,
         )
     except TrialError as e:
@@ -66,7 +71,7 @@ def calibrate_buffer(elf_path, witness_path, func, field_mod, buf_name,
     influence the FUT.
 
     If prefix length 0 already matches the reference, the match may be a
-    coincidence (e.g. a single GF(16) output collides 1 time in 16), so
+    coincidence (e.g. a single F_127 output collides 1 time in 127), so
     up to `zero_retries` further (seed, co_seed) pairs are tried, each
     with its own fresh reference. The first pair under which length 0
     does NOT match is kept for the rest of the search; 0 is reported only
@@ -164,7 +169,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--witness", required=True)
     ap.add_argument("--elf", required=True, help="correct.elf")
-    ap.add_argument("--field-mod", type=int, default=256)
+    ap.add_argument("--field-mod", type=int, default=None,
+                    help="range of the probe fill (default: the function's "
+                         "domain, distributions_unicorn.field_mod_for)")
     ap.add_argument("--machine", default="mps2-an386",
                      help="ignored -- accepted only for CLI compatibility "
                           "with calibrate.py (no real QEMU machine is "
@@ -192,6 +199,8 @@ def main():
         spec = json.load(f)
     layout = spec["layout"]
     func = spec["function"]
+    if args.field_mod is None:
+        args.field_mod = field_mod_for(func)
 
     active_lengths = {}
     failed_buffers = {}
@@ -199,6 +208,12 @@ def main():
         if s.get("role") != "input":
             continue
         full_len = s["length"]
+        if s.get("distribution"):
+            # structural (e.g. a permutation): only meaningful whole
+            active_lengths[name] = full_len
+            print(f"[i] {name}: distribution '{s['distribution']}', "
+                  f"skipping calibration")
+            continue
         if full_len <= SKIP_CALIBRATION_BELOW:
             active_lengths[name] = full_len
             print(f"[i] {name}: length {full_len} <= threshold, skipping calibration")
